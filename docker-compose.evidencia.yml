@@ -1,0 +1,9 @@
+# Solo para la rama evidencia-sin-fix: contenedores y base de datos propios, creada
+# desde BD/bdsistema.sql (sin migraciones). No toca los contenedores ni el volumen normales.
+#   docker compose -p facturacion-evidencia -f docker-compose.yml -f docker-compose.evidencia.yml up -d app db
+services:
+  app:
+    image: facturaci-n-app:latest
+    container_name: evidencia_app
+  db:
+    container_name: evidencia_db
