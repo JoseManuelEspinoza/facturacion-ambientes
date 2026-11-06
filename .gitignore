@@ -16,3 +16,6 @@ playwright/.auth/
 # Llaves SSH / certificados privados (nunca subirlos)
 *.pem
 !api/cacert.pem
+
+# Evidencia generada por las pruebas
+evidencia/

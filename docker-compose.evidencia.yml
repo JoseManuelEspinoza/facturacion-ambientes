@@ -5,5 +5,10 @@ services:
   app:
     image: facturaci-n-app:latest
     container_name: evidencia_app
+    # OpenSSL 3 necesita el proveedor legacy para leer el .pfx y firmar los XML (entorno, no un ticket)
+    environment:
+      OPENSSL_CONF: /etc/ssl/openssl-legacy.cnf
+    volumes:
+      - ./docker/openssl-legacy.cnf:/etc/ssl/openssl-legacy.cnf:ro
   db:
     container_name: evidencia_db
