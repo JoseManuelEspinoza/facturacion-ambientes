@@ -21,6 +21,7 @@ if ($emisor['conexion'] == 's' && strlen($emisor['clavePublica']) < 15 || strlen
       <div class="logo-empresa">
         <?php $rand = rand(22, 99999); ?>
         <img src="vistas/img/logo/logo.png?n='<?php echo $rand; ?>" alt="">
+      <p class="version-sistema" style="text-align:center;margin:10px 0 0;font-size:13px;color:#555">Grupo 1 · versión <?php echo htmlspecialchars(getenv('APP_VERSION') ?: 'local'); ?></p>
       </div>
 
       <p class="login-box-msg" style="display: none"></p>
