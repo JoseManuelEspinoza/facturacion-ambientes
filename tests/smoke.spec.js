@@ -24,6 +24,7 @@ test.describe('Humo despues del despliegue', { tag: '@smoke' }, () => {
 
   test('SMK-03 el archivo .env no se puede descargar', async ({ request }) => {
     const r = await request.get('/.env');
-    expect(r.status()).toBe(404);
+    // Apache responde 403 (FilesMatch "Require all denied") o 404 (RewriteRule): ambos bloquean
+    expect([403, 404]).toContain(r.status());
   });
 });
