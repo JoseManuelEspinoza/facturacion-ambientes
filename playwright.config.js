@@ -37,11 +37,20 @@ module.exports = defineConfig({
     // 2) Ejecuta las pruebas ya con la sesion iniciada
     {
       name: 'chromium',
+      testIgnore: /smoke\.spec\.js/,
       use: {
         ...devices['Desktop Chrome'],
         storageState: 'playwright/.auth/usuario.json',
       },
       dependencies: ['setup'],
+    },
+
+    // 3) Prueba de humo despues de cada despliegue (sin login, no crea datos)
+    //    npx playwright test --project=smoke
+    {
+      name: 'smoke',
+      testMatch: /smoke\.spec\.js/,
+      use: { ...devices['Desktop Chrome'] },
     },
   ],
 });

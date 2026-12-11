@@ -7,3 +7,7 @@
 docker-compose*.yml
 
 node_modules
+
+# Infraestructura (Terraform) y documentacion: no van dentro de la imagen
+infra/
+docs/

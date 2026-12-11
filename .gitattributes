@@ -1,3 +1,4 @@
 # Forzar saltos de línea LF (Linux) para scripts de shell
 *.sh text eol=lf
-
+# Plantilla del user_data de Terraform (se ejecuta en Linux)
+*.tftpl text eol=lf

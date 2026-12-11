@@ -1,0 +1,123 @@
+# ============================================================
+# Workflow REUTILIZABLE: despliega UNA version en UN ambiente.
+# No se ejecuta solo: lo llaman pipeline.yml (4 veces) y rollback.yml.
+# Gracias a "environment:", GitHub le entrega los secretos de ESE
+# ambiente (SSH_HOST, SSH_USER, SSH_KEY, SSH_KNOWN_HOSTS) y aplica
+# sus reglas (por ejemplo, la aprobacion obligatoria en prod).
+# ============================================================
+name: _desplegar
+
+on:
+  workflow_call:
+    inputs:
+      ambiente:   { type: string, required: true }   # dev | qa | staging | prod
+      version:    { type: string, required: true }   # ej. v12-a1b2c3d
+      pruebas:    { type: string, default: smoke }   # smoke | critico
+    outputs:
+      url:
+        value: ${{ jobs.desplegar.outputs.url }}
+
+jobs:
+  desplegar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    environment:
+      name: ${{ inputs.ambiente }}
+      url: ${{ vars.APP_URL }}
+    concurrency:                       # nunca dos despliegues a la vez en el mismo servidor
+      group: despliegue-${{ inputs.ambiente }}
+      cancel-in-progress: false
+    outputs:
+      url: ${{ vars.APP_URL }}
+    env:
+      APP_DIR: ${{ vars.APP_DIR || '/opt/facturacion' }}
+      SSH_DESTINO: ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Nombre de la imagen (GHCR exige minusculas)
+        run: echo "IMAGEN=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
+
+      - name: Preparar la llave SSH de este ambiente
+        env:
+          SSH_KEY: ${{ secrets.SSH_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy
+          chmod 600 ~/.ssh/deploy
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          printf 'Host *\n  IdentityFile ~/.ssh/deploy\n  StrictHostKeyChecking yes\n' > ~/.ssh/config
+
+      - name: Leer la version que corre ahora (para un posible rollback)
+        id: actual
+        run: |
+          ANTERIOR=$(ssh "$SSH_DESTINO" "grep -E '^APP_VERSION=' $APP_DIR/.env | tail -1 | cut -d= -f2" || true)
+          echo "version=$ANTERIOR" >> "$GITHUB_OUTPUT"
+          echo "Version actual en ${{ inputs.ambiente }}: ${ANTERIOR:-ninguna}"
+
+      - name: Copiar al servidor los archivos de despliegue
+        run: |
+          ssh "$SSH_DESTINO" "mkdir -p $APP_DIR/scripts $APP_DIR/BD/migraciones $APP_DIR/docker/db"
+          scp docker-compose.deploy.yml          "$SSH_DESTINO:$APP_DIR/docker-compose.yml"
+          scp scripts/desplegar.sh               "$SSH_DESTINO:$APP_DIR/scripts/"
+          scp BD/bdsistema.sql                   "$SSH_DESTINO:$APP_DIR/BD/"
+          scp BD/migraciones/*.sql               "$SSH_DESTINO:$APP_DIR/BD/migraciones/"
+          scp docker/db/02_usuario_app.sh        "$SSH_DESTINO:$APP_DIR/docker/db/"
+
+      - name: Desplegar (backup en prod + health check + rollback automatico)
+        run: |
+          echo "${{ github.token }}" | ssh "$SSH_DESTINO" "docker login ghcr.io -u ${{ github.actor }} --password-stdin"
+          ssh "$SSH_DESTINO" "bash $APP_DIR/scripts/desplegar.sh $IMAGEN ${{ inputs.version }} ${{ inputs.ambiente }}"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Instalar Playwright
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+
+      - name: Prueba de humo contra el servidor
+        env:
+          BASE_URL: ${{ vars.APP_URL }}
+          VERSION_ESPERADA: ${{ inputs.version }}
+        run: npx playwright test --project=smoke
+
+      - name: Suite critica contra el servidor (solo QA)
+        if: inputs.pruebas == 'critico'
+        env:
+          BASE_URL: ${{ vars.APP_URL }}
+        run: npx playwright test --project=chromium --grep @critico
+
+      - name: Rollback si las pruebas fallaron
+        if: failure() && steps.actual.outputs.version != '' && steps.actual.outputs.version != inputs.version
+        run: |
+          echo "Las pruebas fallaron: volviendo a ${{ steps.actual.outputs.version }}"
+          echo "${{ github.token }}" | ssh "$SSH_DESTINO" "docker login ghcr.io -u ${{ github.actor }} --password-stdin"
+          ssh "$SSH_DESTINO" "bash $APP_DIR/scripts/desplegar.sh $IMAGEN ${{ steps.actual.outputs.version }} ${{ inputs.ambiente }}-rollback"
+
+      - name: Resumen
+        if: always()
+        run: |
+          {
+            echo "### ${{ inputs.ambiente }}: ${{ job.status }}"
+            echo "- Version pedida: \`${{ inputs.version }}\`"
+            echo "- Version anterior: \`${{ steps.actual.outputs.version || 'ninguna' }}\`"
+            echo "- URL: ${{ vars.APP_URL }}"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: reporte-${{ inputs.ambiente }}
+          path: playwright-report/
+          retention-days: 14
+
+      - name: Cerrar sesion y borrar la llave
+        if: always()
+        run: |
+          ssh "$SSH_DESTINO" "docker logout ghcr.io" || true
+          rm -f ~/.ssh/deploy

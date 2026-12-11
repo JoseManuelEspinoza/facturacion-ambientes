@@ -1,0 +1,54 @@
+#!/bin/bash
+# Se ejecuta UNA vez, como root, en el primer arranque del servidor "${ambiente}".
+# El registro queda en /var/log/preparar-servidor.log
+set -euxo pipefail
+exec > /var/log/preparar-servidor.log 2>&1
+
+# 1. Identidad fija del servidor (Terraform ya la conoce -> known_hosts automatico)
+cat > /etc/ssh/ssh_host_ed25519_key <<'LLAVE'
+${host_key_priv}
+LLAVE
+echo '${host_key_pub}' > /etc/ssh/ssh_host_ed25519_key.pub
+chmod 600 /etc/ssh/ssh_host_ed25519_key
+chmod 644 /etc/ssh/ssh_host_ed25519_key.pub
+systemctl restart sshd
+
+# 2. Llave de despliegue de GitHub Actions para este ambiente
+install -d -o ec2-user -g ec2-user -m 700 /home/ec2-user/.ssh
+echo '${deploy_pub}' >> /home/ec2-user/.ssh/authorized_keys
+chown ec2-user:ec2-user /home/ec2-user/.ssh/authorized_keys
+chmod 600 /home/ec2-user/.ssh/authorized_keys
+
+# 3. Docker + Git + Docker Compose (misma version en todos)
+dnf install -y docker git
+systemctl enable --now docker
+usermod -aG docker ec2-user
+mkdir -p /usr/local/lib/docker/cli-plugins
+curl -fsSL "https://github.com/docker/compose/releases/download/v${compose_version}/docker-compose-linux-x86_64" \
+  -o /usr/local/lib/docker/cli-plugins/docker-compose
+chmod +x /usr/local/lib/docker/cli-plugins/docker-compose
+
+# 4. Memoria extra: 1 GB de swap (t3.micro solo tiene 1 GB de RAM)
+dd if=/dev/zero of=/swapfile bs=128M count=8
+chmod 600 /swapfile
+mkswap /swapfile
+swapon /swapfile
+echo '/swapfile swap swap defaults 0 0' >> /etc/fstab
+
+# 5. Carpeta de la app y su .env con claves aleatorias PROPIAS de este servidor
+install -d -o ec2-user -g ec2-user /opt/facturacion
+cat > /opt/facturacion/.env <<ENV
+AMBIENTE=${ambiente}
+APP_PORT=80
+DB_HOST=db
+DB_NAME=dbfacturacion
+DB_USER=facturacion_app
+DB_PASSWORD=$(openssl rand -hex 16)
+DB_ROOT_PASSWORD=$(openssl rand -hex 16)
+ENV
+chown ec2-user:ec2-user /opt/facturacion/.env
+chmod 600 /opt/facturacion/.env
+
+# 6. Marca de "listo" (el pipeline o tu puedes revisarla)
+touch /opt/facturacion/.listo
+echo "Servidor ${ambiente} listo"

@@ -1,0 +1,6 @@
+# Copia este archivo como "terraform.tfvars" y cambia los valores.
+# terraform.tfvars NO se sube a Git.
+region          = "us-east-1"
+correo_alertas  = "tu-correo@ejemplo.com"
+presupuesto_usd = 10
+# llave_personal = "mi-llave"   # opcional: un key pair que ya exista en AWS

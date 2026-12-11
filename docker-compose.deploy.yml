@@ -1,0 +1,61 @@
+# ============================================================
+# Compose de los SERVIDORES (dev, qa, staging, prod).
+# El pipeline lo copia a /opt/facturacion/docker-compose.yml.
+# Diferencias con el docker-compose.yml de desarrollo:
+#  - "app" NO se construye: usa la imagen ya construida en GHCR
+#    (APP_IMAGE la escribe scripts/desplegar.sh en el .env).
+#  - No monta el codigo fuente: el codigo va DENTRO de la imagen.
+#  - La base de datos no se publica a internet (sin "ports").
+#  - Sin phpMyAdmin.
+#  - "app" tiene health check: /salud debe responder 200.
+# ============================================================
+name: facturacion
+
+services:
+  app:
+    image: ${APP_IMAGE:?Falta APP_IMAGE en el .env (lo escribe desplegar.sh)}
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DB_HOST: db
+      DB_PORT: 3306
+    ports:
+      - "${APP_PORT:-80}:80"
+    volumes:
+      # Comprobantes XML y CDR que genera el sistema: sobreviven a cada despliegue
+      - comprobantes_xml:/var/www/html/api/xml
+      - comprobantes_cdr:/var/www/html/api/cdr
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost/salud || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 20s
+
+  db:
+    image: mariadb:10.6
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?Falta DB_ROOT_PASSWORD en el .env}
+      MYSQL_DATABASE: ${DB_NAME:-dbfacturacion}
+      DB_APP_USER: ${DB_USER:-facturacion_app}
+      DB_APP_PASSWORD: ${DB_PASSWORD:?Falta DB_PASSWORD en el .env}
+    volumes:
+      - db_data:/var/lib/mysql
+      # Solo se ejecutan la PRIMERA vez (base vacia)
+      - ./BD/bdsistema.sql:/docker-entrypoint-initdb.d/01_bdsistema.sql:ro
+      - ./docker/db/02_usuario_app.sh:/docker-entrypoint-initdb.d/02_usuario_app.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p$$MYSQL_ROOT_PASSWORD || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+
+volumes:
+  db_data:
+  comprobantes_xml:
+  comprobantes_cdr:

@@ -1,0 +1,132 @@
+# ============================================================
+# PIPELINE DE DESPLIEGUE CONTROLADO (Grupo 1, Unidad IV)
+#
+#  feature/*  --PR-->  develop  --push-->  [pruebas] -> [imagen] -> DEV
+#  develop    --PR-->  main     --push-->  [pruebas] -> [imagen] -> QA -> STAGING -> (aprobacion) -> PROD
+#
+# La imagen se construye UNA sola vez por commit y se PROMUEVE:
+# QA, Staging y Prod reciben exactamente la misma imagen (misma version).
+# ============================================================
+name: pipeline
+
+on:
+  push:
+    branches: [develop, main]
+
+permissions:
+  contents: read
+  packages: write        # para subir la imagen a GHCR
+
+concurrency:
+  group: pipeline-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  # ---------------------------------------------------------------
+  # 1. Pruebas de regresion en el runner (como antes)
+  #    develop -> suite critica (rapida) | main -> suite completa
+  # ---------------------------------------------------------------
+  pruebas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Instalar Playwright
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+      - name: Levantar el sistema (PHP + MariaDB) con Docker
+        run: docker compose up -d --build app db
+      - name: Esperar a que el sistema responda
+        run: npx wait-on http://localhost:8080 --timeout 120000
+      - name: Regresion
+        run: |
+          if [ "${{ github.ref_name }}" = "main" ]; then
+            npx playwright test --project=chromium
+          else
+            npx playwright test --project=chromium --grep @critico
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: reporte-regresion
+          path: playwright-report/
+          retention-days: 14
+
+  # ---------------------------------------------------------------
+  # 2. Construir la imagen UNA vez y subirla a GHCR con su version
+  #    version = v<numero de ejecucion>-<7 letras del commit>, ej. v12-a1b2c3d
+  # ---------------------------------------------------------------
+  imagen:
+    needs: pruebas
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Calcular la version
+        id: v
+        run: |
+          echo "version=v${{ github.run_number }}-${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+          echo "IMAGEN=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: |
+            ${{ env.IMAGEN }}:${{ steps.v.outputs.version }}
+            ${{ env.IMAGEN }}:${{ github.ref_name }}
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+      - name: Resumen
+        run: |
+          echo "### Imagen construida: \`${{ steps.v.outputs.version }}\`" >> "$GITHUB_STEP_SUMMARY"
+
+  # ---------------------------------------------------------------
+  # 3. Despliegues (cada uno usa _desplegar.yml)
+  # ---------------------------------------------------------------
+  dev:
+    if: github.ref_name == 'develop'
+    needs: imagen
+    uses: ./.github/workflows/_desplegar.yml
+    with:
+      ambiente: dev
+      version: ${{ needs.imagen.outputs.version }}
+    secrets: inherit
+
+  qa:
+    if: github.ref_name == 'main'
+    needs: imagen
+    uses: ./.github/workflows/_desplegar.yml
+    with:
+      ambiente: qa
+      version: ${{ needs.imagen.outputs.version }}
+      pruebas: critico          # en QA se corre la suite critica contra el servidor
+    secrets: inherit
+
+  staging:
+    needs: [imagen, qa]         # solo si QA paso
+    uses: ./.github/workflows/_desplegar.yml
+    with:
+      ambiente: staging
+      version: ${{ needs.imagen.outputs.version }}
+    secrets: inherit
+
+  prod:
+    needs: [imagen, staging]    # solo si Staging paso; ademas espera la aprobacion
+    uses: ./.github/workflows/_desplegar.yml
+    with:
+      ambiente: prod
+      version: ${{ needs.imagen.outputs.version }}
+    secrets: inherit

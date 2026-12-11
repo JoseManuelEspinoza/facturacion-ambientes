@@ -1,0 +1,33 @@
+# ============================================================
+# ROLLBACK MANUAL: vuelve a poner una version anterior en un ambiente.
+# Se ejecuta desde la pestana Actions -> "rollback" -> "Run workflow".
+# Las versiones disponibles se ven en el resumen de cada ejecucion del
+# pipeline o en el archivo /opt/facturacion/historial.log del servidor.
+# En prod tambien pide la aprobacion del revisor.
+# ============================================================
+name: rollback
+
+on:
+  workflow_dispatch:
+    inputs:
+      ambiente:
+        description: Ambiente
+        type: choice
+        options: [dev, qa, staging, prod]
+        required: true
+      version:
+        description: Version a restaurar (ej. v12-a1b2c3d)
+        type: string
+        required: true
+
+permissions:
+  contents: read
+  packages: read
+
+jobs:
+  restaurar:
+    uses: ./.github/workflows/_desplegar.yml
+    with:
+      ambiente: ${{ inputs.ambiente }}
+      version: ${{ inputs.version }}
+    secrets: inherit

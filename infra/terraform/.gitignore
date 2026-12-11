@@ -1,0 +1,7 @@
+# El estado de Terraform contiene las llaves privadas: NUNCA subirlo
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!terraform.tfvars.example
+crash.log
