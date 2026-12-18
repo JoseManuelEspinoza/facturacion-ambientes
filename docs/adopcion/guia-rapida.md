@@ -4,7 +4,7 @@
 
 ## 1. ¿Hay comprobantes sin enviar a SUNAT?  *(todos)*
 1. En **Inicio**, si aparece el recuadro rojo **"Comprobantes pendientes de envío a SUNAT"**, hay facturas o boletas sin enviar.
-2. Pulsa **Reenviar pendientes**. El sistema los envía uno por uno y muestra cuántos se aceptaron.
+2. Pulsa **Reenviar todos**. El sistema los envía uno por uno y muestra cuántos se aceptaron.
 3. Si alguno sigue en la lista, vuelve a intentarlo más tarde o avisa al administrador.
 
 ## 2. Registrar el pago de una cuota  *(administrador y contador)*
