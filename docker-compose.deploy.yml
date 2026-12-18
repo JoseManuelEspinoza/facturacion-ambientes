@@ -25,6 +25,8 @@ services:
       # Comprobantes XML y CDR que genera el sistema: sobreviven a cada despliegue
       - comprobantes_xml:/var/www/html/api/xml
       - comprobantes_cdr:/var/www/html/api/cdr
+      # Sesiones PHP: un despliegue ya no cierra la sesion de los usuarios
+      - sesiones:/var/lib/php/sessions
     depends_on:
       db:
         condition: service_healthy
@@ -59,3 +61,4 @@ volumes:
   db_data:
   comprobantes_xml:
   comprobantes_cdr:
+  sesiones:

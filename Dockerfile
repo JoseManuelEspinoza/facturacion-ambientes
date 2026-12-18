@@ -51,6 +51,9 @@ RUN tr -d '\r' < /usr/local/bin/entrypoint.sh > /usr/local/bin/entrypoint_clean.
 COPY . /var/www/html
 
 # Crear carpetas necesarias y asignar permisos
+# Sesiones PHP en una carpeta propia: en blue-green se comparte entre los dos colores (volumen)
+RUN mkdir -p /var/lib/php/sessions && chown www-data:www-data /var/lib/php/sessions && chmod 1733 /var/lib/php/sessions
+
 RUN mkdir -p api/xml api/cdr api/certificado vistas/img \
     && chown -R www-data:www-data /var/www/html \
     && chmod -R 775 api/xml api/cdr api/certificado vistas/img

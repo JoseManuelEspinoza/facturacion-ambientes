@@ -57,14 +57,18 @@ node scripts/metricas.js              # tablero de métricas en reporte-metricas
 | `tests/` | Suite Playwright: un archivo por módulo; las pruebas de cada ticket llevan su etiqueta (`@MC-001`, `@MP-001`, ...). Ver [tests/README.md](tests/README.md) |
 | `.github/workflows/` | `pipeline.yml` (promoción entre ambientes), `_desplegar.yml` (despliegue reutilizable), `regresion.yml` (PR y nocturna), `rollback.yml` (manual) |
 | `scripts/desplegar.sh` | Lo que corre en cada servidor: backup, migraciones, health check y rollback automático |
+| `scripts/desplegar-bluegreen.sh`, `docker-compose.bluegreen.yml` | Despliegue sin corte (blue-green con Nginx) para Prod |
+| `scripts/medir-inactividad.sh` | Mide los segundos sin servicio durante un despliegue |
 | `infra/terraform/` | Los 4 servidores como código y la carga de secretos a GitHub |
 | `salud.php` | Health check `/salud` (versión desplegada y estado de la base) |
-| `BD/migraciones/` | Cambios de esquema compatibles hacia atrás |
+| `BD/migraciones/` | Cambios de esquema compatibles hacia atrás (004: interruptores de funcionalidad) |
 | `perf/` | Siembra de datos y prueba de carga k6 de los reportes (MPR-003) |
 | `resultados/` | Mediciones: estrategias de regresión, mutantes, carga k6, regresión visual y tablero de métricas |
 | `docs/tickets/` | Ficha de cierre de cada ticket de mantenimiento |
 | `docs/trazabilidad.md` | Requisito → código → prueba → versión |
 | `docs/configuracion-github.md` | Ramas protegidas, environments y aprobaciones |
+| `docs/runbook-despliegue.md`, `docs/runbook-contingencia.md`, `docs/plan-rollback-bd.md` | Procedimientos de operación: paso a Prod, contingencia y restauración de la base |
+| `docs/versionado.md`, `CHANGELOG.md`, `docs/release-notes/` | SemVer con Conventional Commits y release-please; notas de versión para usuarios |
 | `features/` | Criterios de aceptación en Gherkin (español) ejecutados con playwright-bdd. Ver [docs/aceptacion.md](docs/aceptacion.md) |
 | `scripts/metricas.js` | Recolecta las métricas de calidad y arma el tablero (corre en la regresión nocturna) |
 | `docs/defectos.csv`, `docs/defectos.md` | Registro y análisis de defectos (DRE, escape, reapertura, causas raíz) |

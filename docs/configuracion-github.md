@@ -32,6 +32,13 @@ Lo pide la guía de la Unidad IV ("repositorio con ramas protegidas y Environmen
 
 📸 Captura: la pantalla de `prod` con los reviewers y la casilla marcada.
 
+**Variable opcional por environment:** `ESTRATEGIA = blue-green` (recomendado solo en `prod`). Sin ella se usa
+`recrear` (un contenedor, corte de 1 a 1,6 s). El primer despliegue blue-green reemplaza al servicio `app`
+por `proxy` + `app_blue` + `app_green` (corte único de ~1 s). Ver [runbook-despliegue.md](runbook-despliegue.md).
+
+**Liberaciones (release-please):** *Settings → Actions → General → Workflow permissions →*
+marcar *Allow GitHub Actions to create and approve pull requests*. Ver [versionado.md](versionado.md).
+
 ## 3. Matriz de permisos (para el informe)
 
 | Acción | Desarrollador (diseñador) | Tester | Analista | Líder | DevOps |

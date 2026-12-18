@@ -87,6 +87,8 @@ jobs:
         run: |
           echo "version=v${{ github.run_number }}-${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
           echo "IMAGEN=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
+          # Version semantica (la mantiene release-please en version.txt)
+          echo "SEMVER=$(tr -d '[:space:]' < version.txt)" >> "$GITHUB_ENV"
       - uses: docker/login-action@v3
         with:
           registry: ghcr.io
@@ -99,12 +101,14 @@ jobs:
           tags: |
             ${{ env.IMAGEN }}:${{ steps.v.outputs.version }}
             ${{ env.IMAGEN }}:${{ github.ref_name }}
+            ${{ github.ref_name == 'main' && format('{0}:{1}', env.IMAGEN, env.SEMVER) || '' }}
           labels: |
             org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
             org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.version=${{ env.SEMVER }}
       - name: Resumen
         run: |
-          echo "### Imagen construida: \`${{ steps.v.outputs.version }}\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "### Imagen construida: \`${{ steps.v.outputs.version }}\` (versión semántica ${{ env.SEMVER }})" >> "$GITHUB_STEP_SUMMARY"
 
   # ---------------------------------------------------------------
   # 3. Despliegues (cada uno usa _desplegar.yml)

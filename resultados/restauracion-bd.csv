@@ -1,0 +1,3 @@
+fecha;operacion;ventas;tamano_gz_mb;segundos;verificacion
+2026-12-18;backup (mariadb-dump --single-transaction | gzip);500077;5.8;1.0;archivo generado
+2026-12-18;restauracion en base temporal;500077;5.8;13.7;conteo venta=500077, abono_cuota=6, feature_flag=1 (igual al origen)

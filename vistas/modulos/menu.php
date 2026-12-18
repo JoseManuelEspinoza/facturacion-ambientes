@@ -128,7 +128,7 @@
           <ul class="treeview-menu">
             <li><a href="reporte-ventas"><i class="fa fa-file-invoice"></i> Reporte de ventas</a></li>           
             <li><a href="reporte-compras"><i class="fa fa-file-invoice"></i> Reporte de compras</a></li>
-            <?php if (\Controladores\ControladorCuentasCobrar::ctrTieneAcceso()) { ?>
+            <?php if (\Controladores\ControladorCuentasCobrar::ctrTieneAcceso() && \Controladores\ControladorFlags::activo('cuentas_por_cobrar')) { ?>
             <!-- MAD-001: modulo de cuentas por cobrar -->
             <li><a href="cuentas-por-cobrar"><i class="fas fa-hand-holding-usd"></i> Cuentas por cobrar</a></li>
             <?php } ?>           
@@ -197,6 +197,9 @@
           <ul class="treeview-menu">
             <li><a href="empresa"><i class="fa fa-cog fa-lg"></i> Configurar empresa</a></li>
             <li><a href="unidad-medida"><i class="fa fa-cog fa-lg"></i> Configurar Unidad Medida</a></li>
+            <?php if (\Controladores\ControladorFlags::ctrPuedeAdministrar()) { ?>
+            <li><a href="funcionalidades"><i class="fa fa-toggle-on fa-lg"></i> Funcionalidades</a></li>
+            <?php } ?>
             </ul>
         </li>         
 
