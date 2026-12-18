@@ -9,7 +9,7 @@ Une cada ticket de mantenimiento con el código que lo resuelve, las pruebas que
 | MA-002 | Adaptativo | Migración PHP 8.1 / MariaDB 10.6 / OpenSSL 3 | `Modelos/ModeloClientes.php`, `Dockerfile`, `docker/openssl-legacy.cnf` | CLI-01, FAC-01, BOL-01 | CLI-01 falla (Incorrect date value) → pasa | v5-97732ae |
 | MP-001 | Perfectivo | RF01-RF04 | migración 001, `ControladorProductos.php`, `ModeloProductos.php`, `inicio.php`, `productos.php` | STK-01..05 (`@MP-001`) | 5 fallan → 5 pasan | v5-97732ae |
 | MPR-001 | Preventivo | RF01-RF03 | `Conect/Conexion.php`, `.htaccess`, `.env.example`, `docker/db/02_usuario_app.sh` | SEG-01..09 (`@MPR-001`) + 6 mutantes | 6 fallan → todas pasan; 6/6 mutantes detectados | v5-97732ae (SEG-09: siguiente) |
-| MPR-002 | Preventivo | Control de versiones formal | `.github/workflows/*` | Pipeline (9 ejecuciones registradas) | — | desde el pipeline v2 |
+| MPR-002 | Preventivo | Control de versiones formal | `.github/workflows/*`; 19 copias manuales eliminadas | DUP-01, DUP-02 (`@MPR-002`) + pipeline | 2 fallan → 2 pasan | pipeline desde v2; limpieza en la siguiente versión |
 | MAD-001 | Aditivo | RF01-RF05 | migración 002, `ControladorCuentasCobrar.php`, `ModeloCuentasCobrar.php`, `cuentas-por-cobrar.php`, `cuentas-cobrar.js`, `menu.php` | CXC-01..06 (`@MAD-001`) | 6 fallan → 6 pasan | v5-97732ae |
 | MC-002 | Correctivo | RF01-RF02, RNF01 | `ModeloVentas.php`, `ControladorVentas.php`, `envio-sunat.ajax.php`, `inicio.php`, `pendientes-sunat.js` | SUN-01..03 (`@MC-002`) | 3 fallan → 3 pasan | siguiente versión |
 | MP-003 | Perfectivo | RF01-RF04 | (en curso) | REP-01..03 | — | — |
