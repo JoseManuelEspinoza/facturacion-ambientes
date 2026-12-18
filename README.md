@@ -74,6 +74,7 @@ node scripts/metricas.js              # tablero de métricas en reporte-metricas
 | `scripts/metricas.js` | Recolecta las métricas de calidad y arma el tablero (corre en la regresión nocturna) |
 | `docs/defectos.csv`, `docs/defectos.md` | Registro y análisis de defectos (DRE, escape, reapertura, causas raíz) |
 | `docs/metricas.md` | Definición, umbrales y acciones de cada métrica de calidad |
+| `docs/adopcion/` | Kit de gestión del cambio (ADKAR): plan, comunicado, guía rápida, guion del video y métricas de adopción |
 | `docs/tutoriales/` | Tutoriales paso a paso: Playwright, GitHub Actions y Terraform |
 
 ## Estado de los tickets
