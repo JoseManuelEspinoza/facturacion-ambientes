@@ -16,11 +16,11 @@ Fichas de cierre de los tickets del informe parcial (GLPI) más MC-004, detectad
 | [MP-003](MP-003.md) | Perfectivo | Los reportes de ventas no permiten filtrar por vendedor ni exportar en formato moderno | Media | Cerrado | REP-01..03 |
 | [MPR-001](MPR-001.md) | Preventivo | Las credenciales de acceso al sistema están expuestas de forma insegura | Alta | Cerrado | SEG-01..09, 6 mutantes del .htaccess y Conexion.php, todos detectados |
 | [MPR-002](MPR-002.md) | Preventivo | Existen múltiples versiones duplicadas de archivos del sistema sin control claro | Media | Cerrado | DUP-01, DUP-02, pipeline |
-| [MPR-003](MPR-003.md) | Preventivo | Los reportes de ventas se vuelven cada vez más lentos conforme crece la información | Media | En curso (Fase 2 del plan) | perf/reportes.k6.js |
+| [MPR-003](MPR-003.md) | Preventivo | Los reportes de ventas se vuelven cada vez más lentos conforme crece la información | Media | Cerrado | k6, REP-04..06 |
 | [MAD-001](MAD-001.md) | Aditivo | No existe un módulo para controlar los pagos a crédito y cuotas pendientes de los clientes | Alta | Cerrado | CXC-01..06 |
 | [MAD-002](MAD-002.md) | Aditivo | Los comprobantes impresos no tienen forma de verificar su autenticidad | Media | Diferido | — |
 | [MAD-003](MAD-003.md) | Aditivo | No existe un módulo para gestionar proveedores ni consultar su historial de compras | Media | Diferido | — |
 
-**Resumen:** 9 cerrados, 1 en curso, 6 diferidos con justificación (de 16).
+**Resumen:** 10 cerrados, 0 en curso, 6 diferidos con justificación (de 16).
 
 Los diferidos MA-001 y MA-003 dependen de publicaciones y del entorno beta de SUNAT; MAD-002 y MAD-003 se trasladan al siguiente ciclo por tamaño y riesgo.
