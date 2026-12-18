@@ -36,3 +36,15 @@ if(isset($_POST['idComprobante'])){
     $objComprobante->idComprobante = $_POST['idComprobante'];
     $objComprobante->ajaxEnvioBaja();
 }
+
+// MC-002 (correctivo): ids de TODOS los comprobantes pendientes, para "Reenviar todos"
+if (isset($_POST['pendientes'])) {
+    header('Content-Type: application/json; charset=utf-8');
+    if (!isset($_SESSION['iniciarSesion']) || $_SESSION['iniciarSesion'] != 'ok') {
+        http_response_code(401);
+        echo json_encode(['error' => 'Sesion no iniciada']);
+        exit;
+    }
+    $pendientes = ControladorVentas::ctrComprobantesPendientes();
+    echo json_encode(array_map(function ($c) { return (int)$c['id']; }, $pendientes));
+}
