@@ -71,3 +71,30 @@ test.describe('MP-003 reporte de ventas por vendedor y Excel', () => {
     await contexto.close();
   });
 });
+
+// MPR-003 (preventivo): los filtros del reporte no permiten manipular la consulta (RF03).
+test.describe('MPR-003 protección de los filtros del reporte', () => {
+  const url = (extra) => `/vistas/tables/dataTablesReportes.php?action=ajax&reportes=reportes&page=1&selectnum=5&fechaini=01/01/2000&fechafin=31/12/2099${extra}`;
+  const tagSeg = ['@reportes', '@MPR-003', '@preventivo', '@seguridad'];
+
+  test('REP-04 una inyección SQL en la búsqueda no altera el resultado', { tag: tagSeg }, async ({ request }) => {
+    const normal = await request.get(url('&tipocomp=01&searchR=ZZZ-NO-EXISTE'));
+    const ataque = await request.get(url(`&tipocomp=01&searchR=${encodeURIComponent("' OR '1'='1")}`));
+    expect(normal.status()).toBe(200);
+    expect(ataque.status(), 'no debe romper la consulta (error 500)').toBe(200);
+    expect(await ataque.text(), 'la inyeccion no debe devolver todos los comprobantes').toContain('NO SE HA ENCONTRADO RESULTADOS');
+  });
+
+  test('REP-05 un tipo de comprobante manipulado no rompe el reporte', { tag: tagSeg }, async ({ request }) => {
+    const r = await request.get(url(`&searchR=&tipocomp=${encodeURIComponent('01 OR 1=1')}`));
+    expect(r.status()).toBe(200);
+    expect(await r.text()).not.toMatch(/SQLSTATE|Fatal error|Uncaught/);
+  });
+
+  test('REP-06 el reporte no responde sin sesión', { tag: tagSeg }, async ({ playwright }) => {
+    const anonimo = await playwright.request.newContext({ baseURL: process.env.BASE_URL || 'http://localhost:8080', storageState: { cookies: [], origins: [] } });
+    const r = await anonimo.get(url('&tipocomp=01&searchR='));
+    expect(r.status()).toBe(401);
+    await anonimo.dispose();
+  });
+});
