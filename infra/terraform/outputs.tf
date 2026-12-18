@@ -26,3 +26,13 @@ output "deploy_keys" {
   value       = { for k in local.ambientes : k => tls_private_key.deploy[k].private_key_openssh }
   sensitive   = true
 }
+
+output "secretos_ssm" {
+  description = "Ruta de los secretos de cada ambiente en SSM Parameter Store"
+  value       = { for k in local.ambientes : k => "/facturacion/${k}/" }
+}
+
+output "cloudtrail_bucket" {
+  description = "Bucket S3 donde CloudTrail guarda la auditoria"
+  value       = var.crear_cloudtrail ? aws_s3_bucket.auditoria[0].id : null
+}

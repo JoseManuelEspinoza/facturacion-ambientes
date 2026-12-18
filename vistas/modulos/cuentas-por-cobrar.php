@@ -4,9 +4,16 @@
    Cuotas pendientes de ventas al credito, abonos y alertas de vencimiento.
 ============================================= */
 use Controladores\ControladorCuentasCobrar;
+use Controladores\ControladorFlags;
 ?>
 <div class="content-wrapper panel-medio-principal">
-<?php if (!ControladorCuentasCobrar::ctrTieneAcceso()) { ?>
+<?php if (!ControladorFlags::activo('cuentas_por_cobrar')) { ?>
+  <section class="container-fluid panel-medio">
+    <div class="box alert-dangers text-center" id="funcionalidadApagada">
+      <div><h3>Esta funcionalidad está desactivada temporalmente</h3></div>
+    </div>
+  </section>
+<?php } elseif (!ControladorCuentasCobrar::ctrTieneAcceso()) { ?>
   <section class="container-fluid panel-medio">
     <div class="box alert-dangers text-center">
       <div><h3>Área restringida, solo el administrador o el contador pueden tener acceso</h3></div>

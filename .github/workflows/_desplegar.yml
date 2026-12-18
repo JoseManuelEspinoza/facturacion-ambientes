@@ -31,6 +31,8 @@ jobs:
       url: ${{ vars.APP_URL }}
     env:
       APP_DIR: ${{ vars.APP_DIR || '/opt/facturacion' }}
+      # recrear (por defecto) | blue-green. Se define como variable del environment (ej. solo en prod)
+      ESTRATEGIA: ${{ vars.ESTRATEGIA || 'recrear' }}
       SSH_DESTINO: ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}
     steps:
       - uses: actions/checkout@v4
@@ -58,17 +60,24 @@ jobs:
 
       - name: Copiar al servidor los archivos de despliegue
         run: |
-          ssh "$SSH_DESTINO" "mkdir -p $APP_DIR/scripts $APP_DIR/BD/migraciones $APP_DIR/docker/db"
-          scp docker-compose.deploy.yml          "$SSH_DESTINO:$APP_DIR/docker-compose.yml"
-          scp scripts/desplegar.sh               "$SSH_DESTINO:$APP_DIR/scripts/"
+          ssh "$SSH_DESTINO" "mkdir -p $APP_DIR/scripts $APP_DIR/BD/migraciones $APP_DIR/docker/db $APP_DIR/docker/nginx"
+          if [ "$ESTRATEGIA" = "blue-green" ]; then
+            scp docker-compose.bluegreen.yml     "$SSH_DESTINO:$APP_DIR/docker-compose.yml"
+            scp docker/nginx/bluegreen.conf      "$SSH_DESTINO:$APP_DIR/docker/nginx/"
+          else
+            scp docker-compose.deploy.yml        "$SSH_DESTINO:$APP_DIR/docker-compose.yml"
+          fi
+          scp scripts/desplegar.sh scripts/desplegar-bluegreen.sh scripts/secretos.sh scripts/rotar-secreto.sh "$SSH_DESTINO:$APP_DIR/scripts/"
           scp BD/bdsistema.sql                   "$SSH_DESTINO:$APP_DIR/BD/"
           scp BD/migraciones/*.sql               "$SSH_DESTINO:$APP_DIR/BD/migraciones/"
           scp docker/db/02_usuario_app.sh        "$SSH_DESTINO:$APP_DIR/docker/db/"
 
       - name: Desplegar (backup en prod + health check + rollback automatico)
         run: |
+          SCRIPT=$([ "$ESTRATEGIA" = "blue-green" ] && echo desplegar-bluegreen.sh || echo desplegar.sh)
+          echo "Estrategia: $ESTRATEGIA ($SCRIPT)"
           echo "${{ github.token }}" | ssh "$SSH_DESTINO" "docker login ghcr.io -u ${{ github.actor }} --password-stdin"
-          ssh "$SSH_DESTINO" "bash $APP_DIR/scripts/desplegar.sh $IMAGEN ${{ inputs.version }} ${{ inputs.ambiente }}"
+          ssh "$SSH_DESTINO" "bash $APP_DIR/scripts/$SCRIPT $IMAGEN ${{ inputs.version }} ${{ inputs.ambiente }}"
 
       - uses: actions/setup-node@v4
         with:
@@ -97,7 +106,8 @@ jobs:
         run: |
           echo "Las pruebas fallaron: volviendo a ${{ steps.actual.outputs.version }}"
           echo "${{ github.token }}" | ssh "$SSH_DESTINO" "docker login ghcr.io -u ${{ github.actor }} --password-stdin"
-          ssh "$SSH_DESTINO" "bash $APP_DIR/scripts/desplegar.sh $IMAGEN ${{ steps.actual.outputs.version }} ${{ inputs.ambiente }}-rollback"
+          SCRIPT=$([ "$ESTRATEGIA" = "blue-green" ] && echo desplegar-bluegreen.sh || echo desplegar.sh)
+          ssh "$SSH_DESTINO" "bash $APP_DIR/scripts/$SCRIPT $IMAGEN ${{ steps.actual.outputs.version }} ${{ inputs.ambiente }}-rollback"
 
       - name: Resumen
         if: always()

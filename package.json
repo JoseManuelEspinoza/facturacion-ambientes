@@ -11,10 +11,12 @@
     "test:visible": "playwright test --headed",
     "test:debug": "playwright test --debug",
     "reporte": "playwright show-report",
-    "medir": "node scripts/medir-estrategias.js"
+    "medir": "node scripts/medir-estrategias.js",
+    "test:aceptacion": "bddgen -c playwright.bdd.config.js && playwright test -c playwright.bdd.config.js"
   },
   "devDependencies": {
     "@playwright/test": "1.63.0",
+    "playwright-bdd": "^10.0.0",
     "wait-on": "8.0.3"
   }
 }

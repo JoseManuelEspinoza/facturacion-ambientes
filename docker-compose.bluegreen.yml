@@ -1,0 +1,89 @@
+# ============================================================
+# Compose de PRODUCCION con estrategia BLUE-GREEN (Grupo 2).
+# Se usa cuando la variable del environment ESTRATEGIA = blue-green;
+# el pipeline lo copia a /opt/facturacion/docker-compose.yml.
+#
+#   internet :80 -> proxy (nginx) -> app_blue  (version actual)
+#                                 \-> app_green (version nueva, se prueba antes de recibir trafico)
+#
+# Las dos apps comparten la base, los comprobantes y las sesiones,
+# asi el cambio de color no cierra la sesion de nadie.
+# scripts/desplegar-bluegreen.sh escribe APP_IMAGE_BLUE/GREEN y APP_VERSION_BLUE/GREEN en el .env.
+# ============================================================
+name: facturacion
+
+x-app: &app
+  restart: unless-stopped
+  env_file: .env
+  volumes:
+    - comprobantes_xml:/var/www/html/api/xml
+    - comprobantes_cdr:/var/www/html/api/cdr
+    - sesiones:/var/lib/php/sessions
+  depends_on:
+    db:
+      condition: service_healthy
+  healthcheck:
+    test: ["CMD-SHELL", "curl -fsS http://localhost/salud || exit 1"]
+    interval: 5s
+    timeout: 5s
+    retries: 12
+    start_period: 10s
+
+services:
+  proxy:
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    ports:
+      - "${APP_PORT:-80}:80"
+    volumes:
+      - ./docker/nginx/bluegreen.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./nginx-activo:/etc/nginx/activo:ro
+
+  app_blue:
+    <<: *app
+    image: ${APP_IMAGE_BLUE:?Falta APP_IMAGE_BLUE en el .env}
+    environment:
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_PASSWORD: ${DB_PASSWORD:?Falta DB_PASSWORD (SSM o .env)}
+      API_CONSULTA_TOKEN: ${API_CONSULTA_TOKEN:-}
+      API_TIPO_CAMBIO_TOKEN: ${API_TIPO_CAMBIO_TOKEN:-}
+      APP_VERSION: ${APP_VERSION_BLUE:-}
+      APP_COLOR: blue
+
+  app_green:
+    <<: *app
+    image: ${APP_IMAGE_GREEN:?Falta APP_IMAGE_GREEN en el .env}
+    environment:
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_PASSWORD: ${DB_PASSWORD:?Falta DB_PASSWORD (SSM o .env)}
+      API_CONSULTA_TOKEN: ${API_CONSULTA_TOKEN:-}
+      API_TIPO_CAMBIO_TOKEN: ${API_TIPO_CAMBIO_TOKEN:-}
+      APP_VERSION: ${APP_VERSION_GREEN:-}
+      APP_COLOR: green
+
+  db:
+    image: mariadb:10.6
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?Falta DB_ROOT_PASSWORD en el .env}
+      MYSQL_DATABASE: ${DB_NAME:-dbfacturacion}
+      DB_APP_USER: ${DB_USER:-facturacion_app}
+      # DB_APP_PASSWORD no se fija aqui: desplegar.sh la pasa al crear/actualizar el usuario (Fase 5)
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./BD/bdsistema.sql:/docker-entrypoint-initdb.d/01_bdsistema.sql:ro
+      - ./docker/db/02_usuario_app.sh:/docker-entrypoint-initdb.d/02_usuario_app.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p$$MYSQL_ROOT_PASSWORD || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+
+volumes:
+  db_data:
+  comprobantes_xml:
+  comprobantes_cdr:
+  sesiones:

@@ -26,6 +26,11 @@ class Conexion {
         return array_key_exists($clave, self::$archivoEnv) ? self::$archivoEnv[$clave] : $porDefecto;
     }
 
+    /** Fase 5: otras claves (tokens de APIs externas) con la misma regla: entorno primero, luego .env. */
+    public static function secreto($clave, $porDefecto = '') {
+        return self::config($clave, $porDefecto);
+    }
+
     public static function conectar() {
         $host = self::config('DB_HOST', 'localhost');
         $port = self::config('DB_PORT', '3306');

@@ -15,6 +15,10 @@ IMAGEN="$1"; VERSION="$2"; AMBIENTE="$3"
 cd "$(dirname "$0")/.."            # /opt/facturacion
 mkdir -p backups
 
+# Fase 5: claves desde SSM Parameter Store (si el .env dice SECRETOS=ssm)
+SECRETOS_ENV=$(bash scripts/secretos.sh)   # si SSM falla, el despliegue se detiene aqui
+eval "$SECRETOS_ENV"
+
 ANTERIOR=$(grep -E '^APP_VERSION=' .env | tail -1 | cut -d= -f2 || true)
 echo "Ambiente: $AMBIENTE | version actual: ${ANTERIOR:-ninguna} | nueva: $VERSION"
 
@@ -34,7 +38,7 @@ if [ "$AMBIENTE" = "prod" ] && [ -n "$(docker compose ps -q db 2>/dev/null)" ]; 
 fi
 
 # 2. Descargar la imagen
-docker pull "$IMAGEN:$VERSION" < /dev/null
+docker pull "$IMAGEN:$VERSION" < /dev/null || docker image inspect "$IMAGEN:$VERSION" > /dev/null  # (imagen local en simulacros)
 
 # 3. Base de datos + migraciones (todas usan IF NOT EXISTS: se pueden repetir)
 fijar_version "$VERSION"
@@ -43,7 +47,8 @@ for f in BD/migraciones/*.sql; do
   echo "Migracion: $f"
   docker compose exec -T db sh -c 'mariadb -uroot -p"$MYSQL_ROOT_PASSWORD" "$MYSQL_DATABASE"' < "$f"
 done
-docker compose exec -T db bash /docker-entrypoint-initdb.d/02_usuario_app.sh < /dev/null
+DBP=${DB_PASSWORD:-$(grep -E '^DB_PASSWORD=' .env | tail -1 | cut -d= -f2-)}
+docker compose exec -T -e DB_APP_PASSWORD="$DBP" db bash /docker-entrypoint-initdb.d/02_usuario_app.sh < /dev/null
 
 # 4. App nueva + health check
 if docker compose up -d --wait --wait-timeout 120 app < /dev/null; then

@@ -19,3 +19,9 @@ playwright/.auth/
 api/xml/
 evidencia/
 evidencia-con-fix/
+perf/resultado-*.csv
+.features-gen/
+playwright-report-bdd/
+resultados-bdd.json
+resultados-*.json
+reporte-metricas/

@@ -57,6 +57,48 @@ if (isset($_SESSION['perfil']) && $_SESSION['perfil'] == 'Administrador') {
 
 
 
+<?php
+/* =============================================
+   MC-002 (correctivo): COMPROBANTES PENDIENTES DE ENVIO A SUNAT
+   Aviso visible en el panel principal para todos los perfiles (RF01),
+   con la opcion de reenviarlos todos desde un solo lugar (RF02).
+   Solo se listan los 20 mas recientes para no ralentizar el panel (RNF01).
+============================================= */
+$totalPendientes = (int)(\Controladores\ControladorVentas::ctrComprobantesNoEnviados()[0] ?? 0);
+if ($totalPendientes > 0) {
+  $pendientesSunat = \Controladores\ControladorVentas::ctrComprobantesPendientes(20);
+?>
+<section class="container-fluid">
+  <div class="alert alert-danger" id="alertaComprobantesPendientes" data-total="<?php echo $totalPendientes; ?>" style="margin:10px 0 0 0;">
+    <h4><i class="fas fa-paper-plane"></i> Comprobantes pendientes de envío a SUNAT: <span id="totalPendientes"><?php echo $totalPendientes; ?></span></h4>
+    <p>Estos comprobantes no fueron validados por SUNAT. Reenvíelos para que tengan validez tributaria.</p>
+    <div class="table-responsive" style="max-height:220px; overflow-y:auto;">
+      <table class="table table-condensed" style="background:transparent; margin:0;">
+        <thead><tr><th>Comprobante</th><th>Tipo</th><th>Emisión</th><th>Total</th><th>Estado</th></tr></thead>
+        <tbody>
+        <?php foreach ($pendientesSunat as $c) { ?>
+          <tr data-id="<?php echo (int)$c['id']; ?>">
+            <td><?php echo htmlspecialchars($c['serie_correlativo']); ?></td>
+            <td><?php echo $c['tipocomp'] == '01' ? 'Factura' : 'Boleta'; ?></td>
+            <td><?php echo htmlspecialchars((string)$c['fecha_emision']); ?></td>
+            <td><?php echo number_format((float)$c['total'], 2); ?></td>
+            <td><?php echo $c['feestado'] == '3' ? 'Error al enviar' : 'No enviado'; ?></td>
+          </tr>
+        <?php } ?>
+        </tbody>
+      </table>
+    </div>
+    <?php if ($totalPendientes > count($pendientesSunat)) { ?>
+      <p style="margin-top:6px;">Se muestran los <?php echo count($pendientesSunat); ?> más recientes.</p>
+    <?php } ?>
+    <button type="button" class="btn btn-sm btn-default" id="reenviarPendientes" style="margin-top:8px;">
+      <i class="fas fa-redo"></i> Reenviar todos
+    </button>
+    <span id="progresoReenvio" style="margin-left:10px;"></span>
+  </div>
+</section>
+<?php } ?>
+
 <!-- <section class="content"> -->
       <section class="container-fluid panel-medio">
           <!-- BOX INI -->

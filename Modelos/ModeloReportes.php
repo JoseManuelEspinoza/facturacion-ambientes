@@ -102,4 +102,32 @@ class ModeloReportes{
     $stmt->close();
     $stmt = null;
 }
+
+    // MP-003 (perfectivo): detalle de ventas para el Excel, con nombre del vendedor (RF04).
+    // Consulta preparada: fechas, tipo y vendedor van como parametros (no se concatenan).
+    public static function mdlReporteVentasDetalle($fechaInicial, $fechaFinal, $tipocomp, $vendedor){
+        $sql = "SELECT v.fecha_emision, v.tipocomp, v.serie_correlativo,
+                       COALESCE(NULLIF(c.razon_social, ''), c.nombre) AS cliente,
+                       CASE WHEN v.tipocomp = '01' THEN c.ruc ELSE c.documento END AS documento,
+                       COALESCE(u.nombre, '') AS vendedor, v.codmoneda, v.subtotal, v.igv, v.total, v.feestado
+                FROM venta v
+                INNER JOIN clientes c ON v.codcliente = c.id
+                LEFT JOIN usuarios u ON v.codvendedor = u.id
+                WHERE v.anulado = 'n' AND v.fecha_emision BETWEEN :fi AND :ff";
+        $params = [':fi' => $fechaInicial, ':ff' => $fechaFinal];
+        if (in_array($tipocomp, ['01', '02', '03'], true)) {
+            $sql .= " AND v.tipocomp = :tipo";
+            $params[':tipo'] = $tipocomp;
+        } else {
+            $sql .= " AND v.tipocomp IN ('01', '03')";
+        }
+        if ((int)$vendedor > 0) {
+            $sql .= " AND v.codvendedor = :vendedor";
+            $params[':vendedor'] = (int)$vendedor;
+        }
+        $sql .= " ORDER BY v.fecha_emision, v.id";
+        $stmt = Conexion::conectar()->prepare($sql);
+        $stmt->execute($params);
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
 }

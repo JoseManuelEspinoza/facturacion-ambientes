@@ -136,7 +136,7 @@ class ControladorEmpresa
 
         $numDoc = test_input($ruc);
 
-        $token =  'd2acd4088895b8305977e33818d656ea';
+        $token = \Conect\Conexion::secreto('API_CONSULTA_TOKEN'); // Fase 5: ya no se escribe en el codigo (gitleaks D14)
 
         $curl = curl_init();
         curl_setopt_array($curl, array(

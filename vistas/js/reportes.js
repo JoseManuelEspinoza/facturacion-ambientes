@@ -14,7 +14,8 @@ function loadReportes(page){
     let tipocomp = $(".comp:checked").val();
     let searchR= $("#searchReportes").val();
     let selectnum= $("#selectnum").val();
-    let parametros={"action":"ajax","page":page,"searchR":searchR,"selectnum":selectnum, "reportes":"reportes", "tipocomp":tipocomp, "fechaini":fechaini, "fechafin":fechafin};
+    let vendedor = $("#filtroVendedor").val() || 0; // MP-003
+    let parametros={"action":"ajax","page":page,"searchR":searchR,"selectnum":selectnum, "reportes":"reportes", "tipocomp":tipocomp, "fechaini":fechaini, "fechafin":fechafin, "vendedor":vendedor};
     
     $.ajax({
         url: 'vistas/tables/dataTablesReportes.php',
@@ -623,3 +624,13 @@ $(document).on('click', '#btnConsultar', function(){
     }
     })
 })
+// MP-003 (perfectivo): exportar a Excel .xlsx real (sin advertencias, con totales)
+$(document).on("click", "#exportarXlsx", function () {
+  const p = new URLSearchParams({
+    fechaini: $("#fechaInicial").val(),
+    fechafin: $("#fechaFinal").val(),
+    tipocomp: $(".comp:checked").val() || "00",
+    vendedor: $("#filtroVendedor").val() || 0,
+  });
+  window.location = "vistas/modulos/reporte-ventas-xlsx.php?" + p.toString();
+});

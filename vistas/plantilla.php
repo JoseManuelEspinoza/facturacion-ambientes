@@ -228,6 +228,7 @@ $tiem = time();
         $_GET["ruta"] == "consulta-comprobante" ||
         $_GET["ruta"] == "unidad-medida" ||
         $_GET["ruta"] == "cuentas-por-cobrar" ||
+        $_GET["ruta"] == "funcionalidades" ||
         $_GET["ruta"] == "salir"
       ) {
 
@@ -281,6 +282,8 @@ $tiem = time();
   <script src="vistas/js/cuotas.js"></script>
   <script src="vistas/js/cotizacion.js"></script>
   <script src="vistas/js/cuentas-cobrar.js"></script>
+  <script src="vistas/js/funcionalidades.js"></script>
+  <script src="vistas/js/pendientes-sunat.js"></script>
 
   <script>
     $(document).ready(function() {

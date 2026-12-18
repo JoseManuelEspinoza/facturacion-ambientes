@@ -1,0 +1,23 @@
+{
+  "$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
+  "bootstrap-sha": "c07f0769",
+  "include-v-in-tag": true,
+  "packages": {
+    ".": {
+      "release-type": "simple",
+      "package-name": "facturacion-sfe",
+      "changelog-path": "CHANGELOG.md",
+      "changelog-sections": [
+        { "type": "feat", "section": "Nuevas funcionalidades (perfectivo / aditivo)" },
+        { "type": "fix", "section": "Correcciones (correctivo / adaptativo)" },
+        { "type": "perf", "section": "Rendimiento (preventivo)" },
+        { "type": "refactor", "section": "Refactorización (preventivo)" },
+        { "type": "security", "section": "Seguridad (preventivo)" },
+        { "type": "test", "section": "Pruebas", "hidden": false },
+        { "type": "ci", "section": "Pipeline", "hidden": false },
+        { "type": "docs", "section": "Documentación", "hidden": false },
+        { "type": "chore", "hidden": true }
+      ]
+    }
+  }
+}

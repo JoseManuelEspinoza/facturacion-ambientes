@@ -1,7 +1,9 @@
 <?php
+require_once __DIR__ . '/../vendor/autoload.php';
 if(isset($_POST['tipo_cambio'])){
 $fecha = $_POST['fecha'];
-$token = 'apis-token-1.aTSI1U7KEuT-6bbbCguH-4Y8TI6KS73N';
+// Fase 5: el token ya no se escribe en el codigo (D14). Va en .env o en SSM: API_TIPO_CAMBIO_TOKEN
+$token = \Conect\Conexion::secreto('API_TIPO_CAMBIO_TOKEN');
 
 // Iniciar llamada a API
 $curl = curl_init();

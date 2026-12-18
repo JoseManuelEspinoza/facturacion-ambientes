@@ -224,4 +224,20 @@ public static function mdlComprobantesNoEnviados(){
     return $stmt->fetch();
 
 }
+
+// MC-002 (correctivo): LISTAR LOS COMPROBANTES PENDIENTES DE ENVIO A SUNAT
+// Mismo criterio que mdlComprobantesNoEnviados. $limite = null devuelve todos.
+public static function mdlComprobantesPendientes($limite = null){
+    $sql = "SELECT v.id, v.tipocomp, v.serie_correlativo, v.fecha_emision, v.total, v.feestado, v.fecodigoerror
+            FROM venta v
+            WHERE (v.tipocomp = '01' || v.tipocomp = '03') AND (v.feestado = '' || v.feestado = '3')
+              AND (v.anulado = 'n' AND v.resumen = 'n')
+            ORDER BY v.id DESC";
+    if ($limite !== null) {
+        $sql .= " LIMIT " . (int)$limite;
+    }
+    $stmt = Conexion::conectar()->prepare($sql);
+    $stmt->execute();
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+}
 }
