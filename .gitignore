@@ -22,6 +22,7 @@ evidencia-con-fix/
 perf/resultado-*.csv
 .features-gen/
 playwright-report-bdd/
+playwright-report-visual/
 resultados-bdd.json
 resultados-*.json
 reporte-metricas/
