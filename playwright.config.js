@@ -37,7 +37,7 @@ module.exports = defineConfig({
     // 2) Ejecuta las pruebas ya con la sesion iniciada
     {
       name: 'chromium',
-      testIgnore: /smoke\.spec\.js/,
+      testIgnore: /(smoke|visual)\.spec\.js/,
       use: {
         ...devices['Desktop Chrome'],
         storageState: 'playwright/.auth/usuario.json',
@@ -45,7 +45,16 @@ module.exports = defineConfig({
       dependencies: ['setup'],
     },
 
-    // 3) Prueba de humo despues de cada despliegue (sin login, no crea datos)
+    // 3) Regresion visual (Tema 5). Ejecutar dentro del contenedor oficial de Playwright:
+    //    npx playwright test --project=visual
+    {
+      name: 'visual',
+      testMatch: /visual\.spec\.js/,
+      use: { ...devices['Desktop Chrome'], storageState: 'playwright/.auth/usuario.json' },
+      dependencies: ['setup'],
+    },
+
+    // 4) Prueba de humo despues de cada despliegue (sin login, no crea datos)
     //    npx playwright test --project=smoke
     {
       name: 'smoke',
