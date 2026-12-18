@@ -67,8 +67,8 @@ npx playwright test --project=smoke   # humo (lo que corre después de cada desp
 
 | Estado | Tickets |
 |---|---|
-| Cerrados | MC-001, MC-004, MA-002, MP-001, MPR-001, MPR-002, MAD-001 |
-| En curso | MC-002, MP-003, MPR-003 |
+| Cerrados | MC-001, MC-002, MC-004, MA-002, MP-001, MPR-001, MPR-002, MAD-001 |
+| En curso | MP-003, MPR-003 |
 | Diferidos (justificados) | MC-003, MA-001, MA-003, MP-002, MAD-002, MAD-003 |
 
 Detalle en [docs/tickets/README.md](docs/tickets/README.md).

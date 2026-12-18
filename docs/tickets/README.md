@@ -5,7 +5,7 @@ Fichas de cierre de los tickets del informe parcial (GLPI) más MC-004, detectad
 | Ticket | Tipo | Título | Prioridad | Estado | Pruebas |
 |---|---|---|---|---|---|
 | [MC-001](MC-001.md) | Correctivo | El listado de ventas no se muestra correctamente al ingresar al módulo sin filtros | Alta | Cerrado | VEN-02, VEN-03, VEN-01, VEN-04 |
-| [MC-002](MC-002.md) | Correctivo | Los comprobantes enviados a SUNAT quedan como pendientes sin aviso al usuario | Crítica | En curso (Fase 2 del plan) | SUN-01..03 |
+| [MC-002](MC-002.md) | Correctivo | Los comprobantes enviados a SUNAT quedan como pendientes sin aviso al usuario | Crítica | Cerrado | SUN-01..03 |
 | [MC-003](MC-003.md) | Correctivo | El inventario no se restaura correctamente cuando SUNAT rechaza un comprobante | Alta | Diferido | — |
 | [MC-004](MC-004.md) | Correctivo | El login acepta cualquier contraseña (validación comentada) | Crítica | Cerrado | AUT-02, AUT-03, AUT-01, AUT-04 |
 | [MA-001](MA-001.md) | Adaptativo | El sistema debe actualizar el formato de documentos electrónicos según nueva normativa de SUNAT | Crítica | Diferido | — |
@@ -21,6 +21,6 @@ Fichas de cierre de los tickets del informe parcial (GLPI) más MC-004, detectad
 | [MAD-002](MAD-002.md) | Aditivo | Los comprobantes impresos no tienen forma de verificar su autenticidad | Media | Diferido | — |
 | [MAD-003](MAD-003.md) | Aditivo | No existe un módulo para gestionar proveedores ni consultar su historial de compras | Media | Diferido | — |
 
-**Resumen:** 7 cerrados, 3 en curso, 6 diferidos con justificación (de 16).
+**Resumen:** 8 cerrados, 2 en curso, 6 diferidos con justificación (de 16).
 
 Los diferidos MA-001 y MA-003 dependen de publicaciones y del entorno beta de SUNAT; MAD-002 y MAD-003 se trasladan al siguiente ciclo por tamaño y riesgo.

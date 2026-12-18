@@ -11,7 +11,7 @@ Une cada ticket de mantenimiento con el código que lo resuelve, las pruebas que
 | MPR-001 | Preventivo | RF01-RF03 | `Conect/Conexion.php`, `.htaccess`, `.env.example`, `docker/db/02_usuario_app.sh` | SEG-01..09 (`@MPR-001`) + 6 mutantes | 6 fallan → todas pasan; 6/6 mutantes detectados | v5-97732ae (SEG-09: siguiente) |
 | MPR-002 | Preventivo | Control de versiones formal | `.github/workflows/*` | Pipeline (9 ejecuciones registradas) | — | desde el pipeline v2 |
 | MAD-001 | Aditivo | RF01-RF05 | migración 002, `ControladorCuentasCobrar.php`, `ModeloCuentasCobrar.php`, `cuentas-por-cobrar.php`, `cuentas-cobrar.js`, `menu.php` | CXC-01..06 (`@MAD-001`) | 6 fallan → 6 pasan | v5-97732ae |
-| MC-002 | Correctivo | RF01-RF03 | (en curso) | SUN-01..03 | — | — |
+| MC-002 | Correctivo | RF01-RF02, RNF01 | `ModeloVentas.php`, `ControladorVentas.php`, `envio-sunat.ajax.php`, `inicio.php`, `pendientes-sunat.js` | SUN-01..03 (`@MC-002`) | 3 fallan → 3 pasan | siguiente versión |
 | MP-003 | Perfectivo | RF01-RF04 | (en curso) | REP-01..03 | — | — |
 | MPR-003 | Preventivo | RNF de tiempo de respuesta | (en curso) migración 003 | k6 p95 antes/después | — | — |
 

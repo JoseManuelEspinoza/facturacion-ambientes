@@ -964,6 +964,12 @@ class ControladorVentas
 		return $respuesta;
 	}
 
+	// MC-002 (correctivo): comprobantes pendientes de envio a SUNAT (lista para el panel)
+	public static function ctrComprobantesPendientes($limite = null)
+	{
+		return ModeloVentas::mdlComprobantesPendientes($limite);
+	}
+
 	public static function ctrActualizarRechazadoVenta($idventa)
 	{
 
