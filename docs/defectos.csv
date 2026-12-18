@@ -14,3 +14,4 @@ D12;Reporte de ventas tarda 5,5 s (p95) con 500 mil ventas;rendimiento;MPR-003;k
 D13;FAC-02 falló 1 vez en la regresión completa (72 pruebas) y pasó 4 de 4 aislada;prueba-inestable;;FAC-02;desarrollo;2026-12-18T15:58:00Z;;no;1
 D14;Tokens de dos APIs externas escritos en el código (5 lugares, repositorio público);seguridad;MPR-001;gitleaks + SEG-10;desarrollo;2026-12-18T16:09:00Z;2026-12-18T16:15:00Z;no;1
 D15;Copia manual ventasBACK.js que DUP-01 no reconocía;mantenibilidad;MPR-002;SEG-10 (revisión);desarrollo;2026-12-18T16:13:00Z;2026-12-18T16:14:00Z;no;1
+D16;Línea base visual generada sin los CDN externos: VIS-02/03 fallan en GitHub Actions;configuracion-entorno;;VIS-02/03;ci;2026-12-18T20:06:53Z;2026-12-18T20:22:00Z;no;1
