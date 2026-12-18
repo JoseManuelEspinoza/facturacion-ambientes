@@ -58,6 +58,7 @@ jobs:
         if: github.ref_name == 'main'
         run: >-
           docker run --rm --network host --ipc=host -v "$PWD":/work -w /work
+          -e PLAYWRIGHT_HTML_OUTPUT_DIR=playwright-report-visual
           mcr.microsoft.com/playwright:v1.63.0-noble
           npx playwright test --project=visual --output=test-results-visual
       - uses: actions/upload-artifact@v4
@@ -67,6 +68,7 @@ jobs:
           path: |
             playwright-report/
             playwright-report-bdd/
+            playwright-report-visual/
             test-results-visual/
           retention-days: 14
 
