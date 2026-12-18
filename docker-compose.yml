@@ -38,6 +38,7 @@ services:
       - ./BD/migraciones/001_stock_minimo.sql:/docker-entrypoint-initdb.d/03_stock_minimo.sql:ro
       - ./BD/migraciones/002_abonos_cuotas.sql:/docker-entrypoint-initdb.d/04_abonos_cuotas.sql:ro
       - ./BD/migraciones/003_indices_reportes.sql:/docker-entrypoint-initdb.d/05_indices_reportes.sql:ro
+      - ./BD/migraciones/004_feature_flags.sql:/docker-entrypoint-initdb.d/06_feature_flags.sql:ro
     ports:
       - "${DB_PORT:-3306}:3306"
     healthcheck:
