@@ -15,6 +15,8 @@ const archivosProtegidos = [
   // Agregadas tras el mutation testing: cada una depende de UNA sola regla del .htaccess
   { id: 'SEG-06', ruta: '/pdf/examples/data/cert/tcpdf.p12', que: 'certificado con clave privada (solo lo protege el bloqueo por extension)' },
   { id: 'SEG-07', ruta: '/docker/db/02_usuario_app.sh', que: 'script que crea el usuario de la base de datos (solo lo protege el bloqueo de carpetas)' },
+  // Proyecto final: info.php mostraba phpinfo() (versiones, rutas y variables del servidor)
+  { id: 'SEG-09', ruta: '/info.php', que: 'phpinfo() con la configuracion completa del servidor' },
 ];
 
 test.describe('MPR-001 archivos sensibles no accesibles desde el navegador', () => {
