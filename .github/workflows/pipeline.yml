@@ -50,11 +50,24 @@ jobs:
           else
             npx playwright test --project=chromium --grep @critico
           fi
+      # En main (camino a QA/Staging/Prod) tambien deben pasar la aceptacion y la visual
+      - name: Aceptacion (BDD)
+        if: github.ref_name == 'main'
+        run: npm run test:aceptacion
+      - name: Regresion visual
+        if: github.ref_name == 'main'
+        run: >-
+          docker run --rm --network host --ipc=host -v "$PWD":/work -w /work
+          mcr.microsoft.com/playwright:v1.63.0-noble
+          npx playwright test --project=visual --output=test-results-visual
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: reporte-regresion
-          path: playwright-report/
+          path: |
+            playwright-report/
+            playwright-report-bdd/
+            test-results-visual/
           retention-days: 14
 
   # ---------------------------------------------------------------

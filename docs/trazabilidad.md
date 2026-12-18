@@ -20,3 +20,9 @@ Une cada ticket de mantenimiento con el código que lo resuelve, las pruebas que
 **Después de cada despliegue:** SMK-01..03 en cada ambiente (`/salud`, login, `.env` bloqueado).
 
 Fuente de los resultados "sin corrección": rama `evidencia-sin-fix` (56 ejecutadas, 36 pasaron, 20 fallaron), detalle en el informe del Tema 1.
+
+**Aceptación del usuario (Gherkin):** MAD-001 → `features/cuentas-por-cobrar.feature` (5 escenarios), MP-001 → `features/alerta-stock.feature` (3 escenarios). Detalle y acta en [aceptacion.md](aceptacion.md).
+
+**Regresión visual:** VIS-01..03 (login, formulario de venta, modal de producto) protegen la interfaz de cambios de estilo no intencionales.
+
+**Defectos y métricas:** cada defecto encontrado por estas pruebas está en [defectos.csv](defectos.csv) y se analiza en [defectos.md](defectos.md); los indicadores se explican en [metricas.md](metricas.md).
