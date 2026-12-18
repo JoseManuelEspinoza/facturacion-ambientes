@@ -13,7 +13,7 @@ Fichas de cierre de los tickets del informe parcial (GLPI) más MC-004, detectad
 | [MA-003](MA-003.md) | Adaptativo | El sistema no reconoce los nuevos tipos de operación tributaria incorporados por SUNAT | Alta | Diferido | — |
 | [MP-001](MP-001.md) | Perfectivo | El sistema no avisa cuando el stock de un producto está por agotarse | Media | Cerrado | STK-01..05, Medición de carga de /inicio con y sin alerta |
 | [MP-002](MP-002.md) | Perfectivo | El cliente no recibe el comprobante electrónico en su correo después de la venta | Media | Diferido (opcional) | — |
-| [MP-003](MP-003.md) | Perfectivo | Los reportes de ventas no permiten filtrar por vendedor ni exportar en formato moderno | Media | En curso (Fase 2 del plan) | REP-01..03 |
+| [MP-003](MP-003.md) | Perfectivo | Los reportes de ventas no permiten filtrar por vendedor ni exportar en formato moderno | Media | Cerrado | REP-01..03 |
 | [MPR-001](MPR-001.md) | Preventivo | Las credenciales de acceso al sistema están expuestas de forma insegura | Alta | Cerrado | SEG-01..09, 6 mutantes del .htaccess y Conexion.php, todos detectados |
 | [MPR-002](MPR-002.md) | Preventivo | Existen múltiples versiones duplicadas de archivos del sistema sin control claro | Media | Cerrado | DUP-01, DUP-02, pipeline |
 | [MPR-003](MPR-003.md) | Preventivo | Los reportes de ventas se vuelven cada vez más lentos conforme crece la información | Media | En curso (Fase 2 del plan) | perf/reportes.k6.js |
@@ -21,6 +21,6 @@ Fichas de cierre de los tickets del informe parcial (GLPI) más MC-004, detectad
 | [MAD-002](MAD-002.md) | Aditivo | Los comprobantes impresos no tienen forma de verificar su autenticidad | Media | Diferido | — |
 | [MAD-003](MAD-003.md) | Aditivo | No existe un módulo para gestionar proveedores ni consultar su historial de compras | Media | Diferido | — |
 
-**Resumen:** 8 cerrados, 2 en curso, 6 diferidos con justificación (de 16).
+**Resumen:** 9 cerrados, 1 en curso, 6 diferidos con justificación (de 16).
 
 Los diferidos MA-001 y MA-003 dependen de publicaciones y del entorno beta de SUNAT; MAD-002 y MAD-003 se trasladan al siguiente ciclo por tamaño y riesgo.

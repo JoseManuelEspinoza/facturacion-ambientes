@@ -12,7 +12,7 @@ Une cada ticket de mantenimiento con el código que lo resuelve, las pruebas que
 | MPR-002 | Preventivo | Control de versiones formal | `.github/workflows/*`; 19 copias manuales eliminadas | DUP-01, DUP-02 (`@MPR-002`) + pipeline | 2 fallan → 2 pasan | pipeline desde v2; limpieza en la siguiente versión |
 | MAD-001 | Aditivo | RF01-RF05 | migración 002, `ControladorCuentasCobrar.php`, `ModeloCuentasCobrar.php`, `cuentas-por-cobrar.php`, `cuentas-cobrar.js`, `menu.php` | CXC-01..06 (`@MAD-001`) | 6 fallan → 6 pasan | v5-97732ae |
 | MC-002 | Correctivo | RF01-RF02, RNF01 | `ModeloVentas.php`, `ControladorVentas.php`, `envio-sunat.ajax.php`, `inicio.php`, `pendientes-sunat.js` | SUN-01..03 (`@MC-002`) | 3 fallan → 3 pasan | siguiente versión |
-| MP-003 | Perfectivo | RF01-RF04 | (en curso) | REP-01..03 | — | — |
+| MP-003 | Perfectivo | RF01-RF04, RNF02-03 | `reporte-ventas.php`, `reportes.js`, `dataTablesReportes.php`, `ModeloReportes.php`, `ExportadorXlsx.php`, `reporte-ventas-xlsx.php` | REP-01..03 (`@MP-003`) | 3 fallan → 3 pasan | siguiente versión |
 | MPR-003 | Preventivo | RNF de tiempo de respuesta | (en curso) migración 003 | k6 p95 antes/después | — | — |
 
 **Regresión general sin ticket** (protege lo que no cambió): NAV-01/02 (25 rutas del menú), FAC-01/02, BOL-01, PRO-01, VEN-01/04, AUT-01/04. En la evidencia sin corrección (06/11/2026) pasaron 32 de 32: ningún cambio rompió funcionalidad existente.
