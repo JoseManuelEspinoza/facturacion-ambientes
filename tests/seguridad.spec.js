@@ -40,4 +40,26 @@ test.describe('MPR-001 archivos sensibles no accesibles desde el navegador', () 
     expect(codigo, 'constante con el usuario o la clave').not.toMatch(/const\s+(DB_)?(USER|PASS(WORD)?)\s*=\s*'[^']*'/i);
     expect(codigo, 'conexion PDO con usuario o clave literal').not.toMatch(/new\s+\\?PDO\([^;]*,\s*'[^']*'\s*,\s*'[^']*'\s*\)/);
   });
+
+  test('SEG-10 ningún token de API externa escrito en el código', { tag: ['@seguridad', '@MPR-001', '@preventivo'] }, async () => {
+    // Fase 5: gitleaks encontro el token de api.apifacturacion.com en 4 lugares (D14)
+    const raiz = path.join(__dirname, '..');
+    const hallazgos = [];
+    for (const carpeta of ['Controladores', 'Modelos', 'ajax', 'api', 'vistas', 'Conect']) {
+      const recorrer = (dir) => {
+        if (!fs.existsSync(dir)) return;
+        for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+          const ruta = path.join(dir, e.name);
+          if (e.isDirectory()) recorrer(ruta);
+          else if (e.name.endsWith('.php')) {
+            fs.readFileSync(ruta, 'utf8').split('\n').forEach((linea, i) => {
+              if (/\$(token|api_?key|secret_?key)\s*=\s*['"][A-Za-z0-9._-]{20,}['"]/i.test(linea)) hallazgos.push(`${path.relative(raiz, ruta)}:${i + 1}`);
+            });
+          }
+        }
+      };
+      recorrer(path.join(raiz, carpeta));
+    }
+    expect(hallazgos, 'tokens literales: usar Conexion::secreto()').toEqual([]);
+  });
 });

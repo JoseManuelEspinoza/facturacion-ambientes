@@ -68,6 +68,7 @@ node scripts/metricas.js              # tablero de métricas en reporte-metricas
 | `docs/trazabilidad.md` | Requisito → código → prueba → versión |
 | `docs/configuracion-github.md` | Ramas protegidas, environments y aprobaciones |
 | `docs/runbook-despliegue.md`, `docs/runbook-contingencia.md`, `docs/plan-rollback-bd.md` | Procedimientos de operación: paso a Prod, contingencia y restauración de la base |
+| `docs/secretos.md`, `scripts/secretos.sh`, `scripts/rotar-secreto.sh`, `.gitleaks.toml` | Secretos en SSM por ambiente, rotación, auditoría con CloudTrail y detección de secretos en cada PR |
 | `docs/versionado.md`, `CHANGELOG.md`, `docs/release-notes/` | SemVer con Conventional Commits y release-please; notas de versión para usuarios |
 | `features/` | Criterios de aceptación en Gherkin (español) ejecutados con playwright-bdd. Ver [docs/aceptacion.md](docs/aceptacion.md) |
 | `scripts/metricas.js` | Recolecta las métricas de calidad y arma el tablero (corre en la regresión nocturna) |
@@ -88,4 +89,5 @@ Detalle en [docs/tickets/README.md](docs/tickets/README.md).
 
 - Las credenciales viven en `.env` (no versionado) y en los secretos de cada GitHub Environment. Nunca en el código (prueba SEG-08).
 - Apache bloquea `.env`, `.git`, respaldos `.sql`, certificados y carpetas internas (pruebas SEG-01 a SEG-09).
-- Cada ambiente tiene su propia llave de despliegue y sus propias contraseñas generadas en el servidor.
+- Cada ambiente tiene su propia llave de despliegue. Sus contraseñas están en AWS SSM Parameter Store, solo las lee el rol IAM de ese servidor, se rotan con `rotar-secreto.yml` y CloudTrail audita cada acceso ([docs/secretos.md](docs/secretos.md)).
+- gitleaks revisa cada PR; SEG-10 impide tokens de APIs escritos en el código.

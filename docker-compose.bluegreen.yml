@@ -45,6 +45,9 @@ services:
     environment:
       DB_HOST: db
       DB_PORT: 3306
+      DB_PASSWORD: ${DB_PASSWORD:?Falta DB_PASSWORD (SSM o .env)}
+      API_CONSULTA_TOKEN: ${API_CONSULTA_TOKEN:-}
+      API_TIPO_CAMBIO_TOKEN: ${API_TIPO_CAMBIO_TOKEN:-}
       APP_VERSION: ${APP_VERSION_BLUE:-}
       APP_COLOR: blue
 
@@ -54,6 +57,9 @@ services:
     environment:
       DB_HOST: db
       DB_PORT: 3306
+      DB_PASSWORD: ${DB_PASSWORD:?Falta DB_PASSWORD (SSM o .env)}
+      API_CONSULTA_TOKEN: ${API_CONSULTA_TOKEN:-}
+      API_TIPO_CAMBIO_TOKEN: ${API_TIPO_CAMBIO_TOKEN:-}
       APP_VERSION: ${APP_VERSION_GREEN:-}
       APP_COLOR: green
 
@@ -64,7 +70,7 @@ services:
       MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?Falta DB_ROOT_PASSWORD en el .env}
       MYSQL_DATABASE: ${DB_NAME:-dbfacturacion}
       DB_APP_USER: ${DB_USER:-facturacion_app}
-      DB_APP_PASSWORD: ${DB_PASSWORD:?Falta DB_PASSWORD en el .env}
+      # DB_APP_PASSWORD no se fija aqui: desplegar.sh la pasa al crear/actualizar el usuario (Fase 5)
     volumes:
       - db_data:/var/lib/mysql
       - ./BD/bdsistema.sql:/docker-entrypoint-initdb.d/01_bdsistema.sql:ro

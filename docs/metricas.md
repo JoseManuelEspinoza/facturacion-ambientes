@@ -26,7 +26,7 @@ captura del tablero: [`resultados/tablero-metricas.png`](../resultados/tablero-m
 
 | ID | Métrica | Cómo se calcula | Fuente | Umbral | 18/12/2026 |
 |----|---------|-----------------|--------|--------|-----------:|
-| M1 | Densidad de defectos | defectos / KLOC PHP propio (sin vendor) | defectos.csv + código | ≤ 1,0 | 0,6 ✔ |
+| M1 | Densidad de defectos | defectos / KLOC PHP propio (sin vendor) | defectos.csv + código | ≤ 1,0 | 0,7 ✔ (0,6 antes de D13–D15) |
 | M2 | MTTR | mediana(resuelto − detectado) | defectos.csv | ≤ 60 min | 4,5 min ✔ |
 | M3 | Cobertura de tickets | tickets cerrados con prueba / cerrados | docs/tickets | ≥ 80 % | 100 % ✔ |
 | M4 | DER (escape) | defectos en Prod / total | defectos.csv | ≤ 5 % | 0 % ✔ |

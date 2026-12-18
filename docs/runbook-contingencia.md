@@ -4,6 +4,9 @@ Usar cuando Producción falla después de un despliegue o en cualquier momento.
 **Objetivo:** servicio restablecido en menos de 15 minutos (MTTR medido del rollback: 14 s automático, 67 s manual).
 
 ## 1. Diagnóstico rápido (2 min)
+> Con secretos en SSM (`SECRETOS=ssm` en el `.env`), antes de cualquier `docker compose up/restart` manual en el servidor:
+> `cd /opt/facturacion && eval "$(bash scripts/secretos.sh)"`. Los scripts de despliegue y rotación ya lo hacen solos.
+
 ```bash
 curl -s https://<prod>/salud            # versión, color y estado de la base
 ssh ec2-user@<prod> 'cd /opt/facturacion && tail -5 historial.log && docker compose ps'

@@ -1,0 +1,19 @@
+# Configuracion de gitleaks (Fase 5): detector de secretos en cada PR.
+# Se parte de las reglas por defecto y solo se excluyen falsos positivos revisados a mano.
+title = "facturacion-sfe"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Falsos positivos revisados (18/12/2026)"
+paths = [
+  # Certificados de EJEMPLO de la libreria TCPDF (terceros, publicos)
+  '''pdf/_tcpdf_5\.0\.002/tcpdf\.crt''',
+  '''pdf/examples/data/cert/tcpdf\.crt''',
+]
+regexTarget = "match"
+regexes = [
+  # La "site key" de reCAPTCHA es publica por diseno (va en el HTML)
+  '''data-sitekey="[^"]+"''',
+]

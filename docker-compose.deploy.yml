@@ -19,6 +19,10 @@ services:
     environment:
       DB_HOST: db
       DB_PORT: 3306
+      # Fase 5: la clave llega desde SSM (variable del shell) o, en servidores antiguos, desde el .env
+      DB_PASSWORD: ${DB_PASSWORD:?Falta DB_PASSWORD (SSM o .env)}
+      API_CONSULTA_TOKEN: ${API_CONSULTA_TOKEN:-}
+      API_TIPO_CAMBIO_TOKEN: ${API_TIPO_CAMBIO_TOKEN:-}
     ports:
       - "${APP_PORT:-80}:80"
     volumes:
@@ -44,7 +48,7 @@ services:
       MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?Falta DB_ROOT_PASSWORD en el .env}
       MYSQL_DATABASE: ${DB_NAME:-dbfacturacion}
       DB_APP_USER: ${DB_USER:-facturacion_app}
-      DB_APP_PASSWORD: ${DB_PASSWORD:?Falta DB_PASSWORD en el .env}
+      # DB_APP_PASSWORD no se fija aqui: desplegar.sh la pasa al crear/actualizar el usuario (Fase 5)
     volumes:
       - db_data:/var/lib/mysql
       # Solo se ejecutan la PRIMERA vez (base vacia)

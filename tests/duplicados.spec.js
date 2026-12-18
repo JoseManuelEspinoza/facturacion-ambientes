@@ -8,7 +8,7 @@ const path = require('path');
 
 const raiz = path.join(__dirname, '..');
 const carpetas = ['Controladores', 'Modelos', 'ajax', 'vistas/modulos', 'vistas/tables', 'vistas/js', 'Conect'];
-const patronCopia = /(BACKUP|BK|ORG|ORI|[ _-]copia|[a-zA-Z]\d{2,}|[a-z]2|[a-z]O)\.(php|js)$/;
+const patronCopia = /(BACKUP|BACK|BK|ORG|ORI|[ _-]copia|[a-zA-Z]\d{2,}|[a-z]2|[a-z]O)\.(php|js)$/;
 
 test('DUP-01 no hay copias manuales de archivos del sistema', { tag: ['@MPR-002', '@preventivo'] }, async () => {
   const copias = carpetas.flatMap((c) =>

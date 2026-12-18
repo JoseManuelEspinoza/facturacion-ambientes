@@ -67,7 +67,7 @@ jobs:
           else
             scp docker-compose.deploy.yml        "$SSH_DESTINO:$APP_DIR/docker-compose.yml"
           fi
-          scp scripts/desplegar.sh scripts/desplegar-bluegreen.sh "$SSH_DESTINO:$APP_DIR/scripts/"
+          scp scripts/desplegar.sh scripts/desplegar-bluegreen.sh scripts/secretos.sh scripts/rotar-secreto.sh "$SSH_DESTINO:$APP_DIR/scripts/"
           scp BD/bdsistema.sql                   "$SSH_DESTINO:$APP_DIR/BD/"
           scp BD/migraciones/*.sql               "$SSH_DESTINO:$APP_DIR/BD/migraciones/"
           scp docker/db/02_usuario_app.sh        "$SSH_DESTINO:$APP_DIR/docker/db/"

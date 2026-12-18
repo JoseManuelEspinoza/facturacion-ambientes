@@ -30,8 +30,8 @@ gunzip -c "$B" | docker compose exec -T db sh -c 'mariadb -uroot -p"$MYSQL_ROOT_
 docker compose exec -T db sh -c 'mariadb -uroot -p"$MYSQL_ROOT_PASSWORD" -e "SELECT COUNT(*) FROM restauracion.venta"'
 ```
 3. Si los conteos son correctos, restaurar sobre la base real (mismo comando con `"$MYSQL_DATABASE"`) y borrar la temporal.
-4. Volver a otorgar permisos al usuario de la app: `docker compose exec -T db bash /docker-entrypoint-initdb.d/02_usuario_app.sh`.
-5. Levantar la app (`docker compose up -d --wait`) y correr la prueba de humo.
+4. Volver a otorgar permisos al usuario de la app: `docker compose exec -T -e DB_APP_PASSWORD="$DB_PASSWORD" db bash /docker-entrypoint-initdb.d/02_usuario_app.sh`.
+5. Cargar los secretos (`eval "$(bash scripts/secretos.sh)"`), levantar la app (`docker compose up -d --wait`) y correr la prueba de humo.
 
 ## Medición (18/12/2026, base con 500 077 ventas)
 | Paso | Tiempo | Resultado |

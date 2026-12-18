@@ -93,6 +93,7 @@ resource "aws_instance" "app" {
   subnet_id              = data.aws_subnet.elegida.id
   vpc_security_group_ids = [aws_security_group.app[each.key].id]
   key_name               = var.llave_personal
+  iam_instance_profile   = aws_iam_instance_profile.servidor[each.key].name # Fase 5: acceso a SUS secretos en SSM
 
   root_block_device {
     volume_size = var.disco_gb
@@ -107,6 +108,7 @@ resource "aws_instance" "app" {
   # Script que corre UNA vez al primer arranque: instala Docker, Compose, etc.
   user_data = templatefile("${path.module}/preparar-servidor.sh.tftpl", {
     ambiente        = each.key
+    region          = var.region
     compose_version = var.compose_version
     deploy_pub      = trimspace(tls_private_key.deploy[each.key].public_key_openssh)
     host_key_priv   = trimspace(tls_private_key.host[each.key].private_key_openssh)
