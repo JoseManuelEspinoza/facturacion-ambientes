@@ -35,6 +35,7 @@ Detectado (prueba roja) → Clasificado → Asignado a ticket → Corregido (com
 | D12 | Reporte de ventas tarda 5,5 s (p95) | rendimiento | MPR-003 | k6 | desarrollo |
 | D14 | Tokens de APIs externas escritos en el código (repo público) | seguridad | MPR-001 | gitleaks, SEG-10 | desarrollo |
 | D15 | Copia `ventasBACK.js` que DUP-01 no reconocía | mantenibilidad | MPR-002 | revisión de SEG-10 | desarrollo |
+| D16 | Línea base visual generada sin los CDN externos (VIS-02/03 fallan en Actions) | configuracion-entorno | — | VIS-02/03 | ci |
 | D13 | FAC-02 inestable: falló 1 vez en 72, pasa aislada (**abierto**) | prueba inestable | — | FAC-02 | desarrollo |
 
 > D13 sigue abierto: en CI el reintento lo marca como *flaky* (M9) y no bloquea; se investiga la espera del aviso SweetAlert.
