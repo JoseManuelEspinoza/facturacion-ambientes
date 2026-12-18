@@ -45,6 +45,9 @@ npm ci && npx playwright install --with-deps chromium
 npm test                      # suite completa de regresión
 npm run test:critico          # solo pruebas @critico
 npx playwright test --project=smoke   # humo (lo que corre después de cada despliegue)
+npx playwright test --project=visual  # regresión visual (capturas de referencia)
+npm run test:aceptacion               # pruebas de aceptación en Gherkin (features/)
+node scripts/metricas.js              # tablero de métricas en reporte-metricas/
 ```
 
 ## Mapa del repositorio
@@ -58,10 +61,14 @@ npx playwright test --project=smoke   # humo (lo que corre después de cada desp
 | `salud.php` | Health check `/salud` (versión desplegada y estado de la base) |
 | `BD/migraciones/` | Cambios de esquema compatibles hacia atrás |
 | `perf/` | Siembra de datos y prueba de carga k6 de los reportes (MPR-003) |
-| `resultados/` | Mediciones del laboratorio de regresión (estrategias, mutantes, carga) |
+| `resultados/` | Mediciones: estrategias de regresión, mutantes, carga k6, regresión visual y tablero de métricas |
 | `docs/tickets/` | Ficha de cierre de cada ticket de mantenimiento |
 | `docs/trazabilidad.md` | Requisito → código → prueba → versión |
 | `docs/configuracion-github.md` | Ramas protegidas, environments y aprobaciones |
+| `features/` | Criterios de aceptación en Gherkin (español) ejecutados con playwright-bdd. Ver [docs/aceptacion.md](docs/aceptacion.md) |
+| `scripts/metricas.js` | Recolecta las métricas de calidad y arma el tablero (corre en la regresión nocturna) |
+| `docs/defectos.csv`, `docs/defectos.md` | Registro y análisis de defectos (DRE, escape, reapertura, causas raíz) |
+| `docs/metricas.md` | Definición, umbrales y acciones de cada métrica de calidad |
 | `docs/tutoriales/` | Tutoriales paso a paso: Playwright, GitHub Actions y Terraform |
 
 ## Estado de los tickets

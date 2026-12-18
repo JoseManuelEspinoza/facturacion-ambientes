@@ -1,0 +1,13 @@
+id;titulo;clasificacion;ticket;detectado_por;ambiente_deteccion;detectado;resuelto;reabierto;detecciones
+D01;El login acepta cualquier contraseña;funcional-seguridad;MC-004;AUT-02;desarrollo;2026-11-03T04:53:23Z;2026-11-03T05:10:08Z;no;1
+D02;Fecha de nacimiento vacía rompe el registro de clientes en MariaDB estricto;configuracion-entorno;MA-002;CLI-01;desarrollo;2026-11-03T04:53:23Z;2026-11-03T04:57:14Z;no;1
+D03;OpenSSL 3 no lee el certificado .pfx de firma;configuracion-entorno;MA-002;FAC-01;desarrollo;2026-11-03T04:53:23Z;2026-11-03T04:57:14Z;no;1
+D04;El listado de ventas responde error 500 sin filtros;funcional;MC-001;VEN-02;desarrollo;2026-11-03T04:59:24Z;2026-11-03T05:05:03Z;no;1
+D05;Archivos sensibles descargables (.env, .sql, .pfx, .git);seguridad;MPR-001;SEG-01..08;desarrollo;2026-11-03T05:13:14Z;2026-11-03T05:17:16Z;no;1
+D06;Prueba VEN-01 inestable (no esperaba el guardado);prueba-inestable;;VEN-01;ci;2026-11-03T04:59:24Z;2026-11-03T05:05:02Z;no;1
+D07;Prueba FAC-01 inestable (consultas iniciales);prueba-inestable;;FAC-01;ci;2026-11-03T05:59:53Z;2026-11-03T06:03:15Z;no;1
+D08;Humo SMK-03 esperaba 404 pero Apache responde 403;configuracion-entorno;;SMK-03;qa;2026-12-11T03:02:49Z;2026-12-11T03:25:19Z;no;3
+D09;info.php publica phpinfo() del servidor;seguridad;MPR-001;SEG-09;desarrollo;2026-12-18T14:45:00Z;2026-12-18T14:50:00Z;no;1
+D10;19 copias manuales de archivos, varias con la misma clase;mantenibilidad;MPR-002;DUP-01/02;desarrollo;2026-12-18T15:00:00Z;2026-12-18T15:05:00Z;no;1
+D11;Reporte de ventas inyectable por SQL y sin control de sesión;seguridad;MPR-003;REP-04..06;desarrollo;2026-12-18T15:13:00Z;2026-12-18T15:16:00Z;no;1
+D12;Reporte de ventas tarda 5,5 s (p95) con 500 mil ventas;rendimiento;MPR-003;k6;desarrollo;2026-12-18T15:11:00Z;2026-12-18T15:13:30Z;no;1

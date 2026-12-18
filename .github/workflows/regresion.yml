@@ -42,13 +42,13 @@ jobs:
 
       - name: TIA - pruebas impactadas por el cambio
         run: >-
-          npx playwright test
+          npx playwright test --project=chromium
           --only-changed=origin/${{ github.base_ref }}
           --pass-with-no-tests
 
       - name: Riesgo - suite critica
         if: always()
-        run: npx playwright test --grep @critico
+        run: npx playwright test --project=chromium --grep @critico
 
       - uses: actions/upload-artifact@v4
         if: always()
@@ -84,7 +84,31 @@ jobs:
         run: npx wait-on http://localhost:8080 --timeout 120000
 
       - name: Regresion completa
-        run: npx playwright test
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_NAME: resultados-regresion.json
+        run: npx playwright test --project=chromium --reporter=list,html,json
+
+      # Tema 2: criterios de aceptacion en Gherkin (features/*.feature)
+      - name: Aceptacion (BDD)
+        if: always()
+        run: npm run test:aceptacion
+
+      # Tema 5: regresion visual dentro del contenedor oficial (mismo renderizado que las lineas base)
+      - name: Regresion visual
+        if: always()
+        run: >-
+          docker run --rm --network host --ipc=host -v "$PWD":/work -w /work
+          mcr.microsoft.com/playwright:v1.63.0-noble
+          npx playwright test --project=visual --output=test-results-visual
+
+      # Tema 3: metricas de calidad y tablero (reporte-metricas/index.html)
+      - name: Metricas de calidad
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/${{ github.repository }}/actions/runs?per_page=100" > runs.json || echo '{}' > runs.json
+          node scripts/metricas.js --regresion resultados-regresion.json --aceptacion resultados-bdd.json --runs runs.json --salida reporte-metricas
 
       - name: Logs del sistema si algo falla
         if: failure()
@@ -94,5 +118,9 @@ jobs:
         if: always()
         with:
           name: reporte-completo
-          path: playwright-report/
+          path: |
+            playwright-report/
+            playwright-report-bdd/
+            test-results-visual/
+            reporte-metricas/
           retention-days: 14
