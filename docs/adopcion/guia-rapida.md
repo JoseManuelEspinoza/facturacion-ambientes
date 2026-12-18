@@ -10,7 +10,7 @@
 ## 2. Registrar el pago de una cuota  *(administrador y contador)*
 1. Menú **Reportes → Cuentas por cobrar**.
 2. Arriba, el recuadro amarillo lista las cuotas que vencen en los próximos 7 días. Busca al cliente en la tabla **Cuotas pendientes de cobro**; las vencidas tienen la etiqueta roja **Vencida**.
-3. Pulsa **Abonar**, escribe el monto y pulsa **Guardar abono**. El saldo baja al instante y queda registrado quién lo hizo.
+3. Pulsa **Registrar abono**, escribe el monto y pulsa **Guardar abono**. El saldo baja al instante y queda registrado quién lo hizo.
 
 ## 3. Ventas de un vendedor en Excel  *(administrador y contador)*
 1. Menú **Reportes → Reporte de ventas**.
