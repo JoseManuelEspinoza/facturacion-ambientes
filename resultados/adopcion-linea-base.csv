@@ -1,0 +1,5 @@
+fecha;metrica;valor;meta_30_dias;nota
+2026-12-18;A1 ventas al credito con abonos registrados (%);19.4;>= 80;36 ventas al credito, 7 con abono. Base de PRUEBAS (las generan las pruebas automaticas), no de usuarios reales
+2026-12-18;A2 usuarios que registran abonos;1;>= 2 (admin y contador);solo el usuario de pruebas
+2026-12-18;A4 comprobantes pendientes de envio a SUNAT;92;0;las pruebas firman sin enviar a SUNAT a proposito
+2026-12-18;A5 modulo cuentas por cobrar encendido;1;1;
