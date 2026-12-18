@@ -1,5 +1,11 @@
 <?php
 require_once("../../vendor/autoload.php");
+// MPR-003 (preventivo): el reporte solo responde con una sesion iniciada (RF03)
+if (session_status() !== PHP_SESSION_ACTIVE) { session_start(); }
+if (!isset($_SESSION['iniciarSesion']) || $_SESSION['iniciarSesion'] != 'ok') {
+  http_response_code(401);
+  exit;
+}
 use Conect\Conexion;
 use Controladores\ControladorClientes;
 use Controladores\ControladorNotaCredito;
@@ -20,120 +26,79 @@ class DataTablesReportes{
  $action = (isset($_REQUEST['action'])&& $_REQUEST['action'] !=NULL)?$_REQUEST['action']:'';
  if($action == 'ajax'){
     // escaping, additionally removing everything that could be (html/javascript-) code
-    $fechaini = $_GET['fechaini'];
-    $fechafin = $_GET['fechafin'];
-    $fechai = str_replace('/', '-', $fechaini);
-    $fechaInicial = date('Y-m-d', strtotime($fechai));
+    // MPR-003 (preventivo): filtros validados y consultas preparadas (RF03).
+    // Antes cada filtro se concatenaba en el SQL y la busqueda repetia todas las
+    // condiciones dentro de cada OR, lo que impedia usar los indices de fecha.
+    $aFecha = function ($texto) {
+      $d = DateTime::createFromFormat('d/m/Y', (string)$texto);
+      return $d ? $d->format('Y-m-d') : date('Y-m-d');
+    };
+    $fechaInicial = $aFecha($_GET['fechaini'] ?? '');
+    $fechaFinal = $aFecha($_GET['fechafin'] ?? '');
 
-    $fechaf = str_replace('/', '-', $fechafin);
-    $fechaFinal = date('Y-m-d', strtotime($fechaf));
+    $tipocomp = in_array($_GET['tipocomp'] ?? '', ['00', '01', '02', '03', '07', '08'], true) ? $_GET['tipocomp'] : '00';
+    $searchR = trim((string)($_GET['searchR'] ?? ''));
+    $selectnum = in_array((int)($_GET['selectnum'] ?? 5), [5, 10, 20, 50, 100], true) ? (int)$_GET['selectnum'] : 5;
+    $vendedor = (int)($_GET['vendedor'] ?? 0);
 
-
-    $tipocomp = $_GET['tipocomp'];
-    $searchR = $_GET['searchR'];
-    $selectnum = $_GET['selectnum'];
-    $aColumns = array('nombre', "CONCAT(serie,'-',correlativo)", 'ruc', 'documento');//Columnas de busqueda
-
-    
-    if($tipocomp == '07'){
-      $sTable = 'nota_credito';
-    }
-    
-    if($tipocomp == '08'){
-      $sTable = 'nota_debito';
-    }
-   if($tipocomp =='01' || $tipocomp == '02' || $tipocomp == '03' || $tipocomp == '00'){
-    $sTable = 'venta';
-    }
+    $esNota = ($tipocomp == '07' || $tipocomp == '08');
+    $sTable = $tipocomp == '07' ? 'nota_credito' : ($tipocomp == '08' ? 'nota_debito' : 'venta');
     $sTable2 = 'clientes';
-    $sWhere = "";
 
-    if($tipocomp != '07' && $tipocomp != '08'){
+    $condiciones = ["t.fecha_emision BETWEEN :fi AND :ff"];
+    $params = [':fi' => $fechaInicial, ':ff' => $fechaFinal];
+    if ($esNota) {
+      $condiciones[] = "t.tipocomp = :tipo";
+      $params[':tipo'] = $tipocomp;
+    } else {
+      $condiciones[] = "t.anulado = 'n'";
+      if ($tipocomp == '00') {
+        $condiciones[] = "t.tipocomp IN ('01', '03')";
+      } else {
+        $condiciones[] = "t.tipocomp = :tipo";
+        $params[':tipo'] = $tipocomp;
+      }
+      if ($searchR != '') {
+        $condiciones[] = "t.id_nc IS NULL"; // mismo comportamiento que antes al buscar
+      }
+      // MP-003 (perfectivo): filtro por vendedor
+      if ($vendedor > 0) {
+        $condiciones[] = "t.codvendedor = :vendedor";
+        $params[':vendedor'] = $vendedor;
+      }
+    }
+    if ($searchR != '') {
+      $condiciones[] = "(c.nombre LIKE :q1 OR CONCAT(t.serie, '-', t.correlativo) LIKE :q2 OR c.ruc LIKE :q3 OR c.documento LIKE :q4)";
+      foreach ([':q1', ':q2', ':q3', ':q4'] as $q) { $params[$q] = '%' . $searchR . '%'; }
+    }
+    $sWhere = 'WHERE ' . implode(' AND ', $condiciones);
 
-   if (isset($searchR) && isset($tipocomp))
+    // MP-003: nombre del vendedor en lugar de su codigo (RF04)
+    $nombresVendedores = [];
+    foreach (Conexion::conectar()->query("SELECT id, nombre FROM usuarios") as $u) {
+      $nombresVendedores[(int)$u['id']] = $u['nombre'];
+    }
 
-   {   
-     if($tipocomp == '01' || $tipocomp == '02' || $tipocomp == '03'){
-       $sWhere = "WHERE (";
-       for ( $i=0 ; $i<count($aColumns) ; $i++ )
-       {
-           $sWhere .= "tipocomp=$tipocomp AND anulado = 'n' AND (tipocomp='01' || tipocomp='02' || tipocomp='03')  AND id_nc IS NULL AND fecha_emision BETWEEN '$fechaInicial' AND '$fechaFinal' AND ".$aColumns[$i]." LIKE '%".$searchR."%' OR ";
-       }
-       $sWhere = substr_replace( $sWhere, "", -3 );
-       $sWhere .= ')';
-       }
-     if($tipocomp == '00'){
-       $sWhere = "WHERE (";
-       for ( $i=0 ; $i<count($aColumns) ; $i++ )
-       {
-           $sWhere .= "anulado = 'n' AND (tipocomp='01' || tipocomp='03')  AND id_nc IS NULL AND fecha_emision BETWEEN '$fechaInicial' AND '$fechaFinal' AND ".$aColumns[$i]." LIKE '%".$searchR."%' OR ";
-       }
-       $sWhere = substr_replace( $sWhere, "", -3 );
-       $sWhere .= ')';
-       }
-  }
+    //pagination variables
+    $page = max(1, (int)($_REQUEST['page'] ?? 1));
+    include_once 'pagination-reportes.php';
+    $per_page = $selectnum;
+    $adjacents  = 4;
+    $offset = ($page - 1) * $per_page;
 
-   if(isset($tipocomp) && $searchR == ''){
+    $pdo = Conexion::conectar();
+    $conteo = $pdo->prepare("SELECT count(*) AS numrows FROM $sTable t INNER JOIN $sTable2 c ON t.codcliente = c.id $sWhere");
+    $conteo->execute($params);
+    $totalRegistros = $conteo->fetch()['numrows'];
+    $tpages = ceil($totalRegistros/$per_page);
+    $reload = './index.php';
 
-     if($tipocomp != '00'){
-     $sWhere = "WHERE tipocomp=$tipocomp AND anulado = 'n'  AND fecha_emision BETWEEN '$fechaInicial' AND '$fechaFinal'";
-     }else{
-       $sWhere = "WHERE anulado = 'n' AND (tipocomp='01' || tipocomp='03')  AND fecha_emision BETWEEN '$fechaInicial' AND '$fechaFinal'";
-     }
-   }
-  }
-  
-  else{
-    if (isset($searchR) && isset($tipocomp))
-   {
-
-       $sWhere = "WHERE (";
-       for ( $i=0 ; $i<count($aColumns) ; $i++ )
-       {
-           $sWhere .= "tipocomp=$tipocomp AND fecha_emision BETWEEN '$fechaInicial' AND '$fechaFinal' AND ".$aColumns[$i]." LIKE '%".$searchR."%' OR ";
-       }
-       $sWhere = substr_replace( $sWhere, "", -3 );
-       $sWhere .= ')';
-   
-
-  }
-  }
-  // MP-003 (perfectivo): filtro por vendedor (solo comprobantes de la tabla venta)
-  $vendedor = isset($_GET['vendedor']) ? (int)$_GET['vendedor'] : 0;
-  if ($vendedor > 0 && $sTable == 'venta') {
-    $sWhere = ($sWhere == '') ? "WHERE codvendedor = $vendedor" : "WHERE (" . substr(trim($sWhere), 5) . ") AND codvendedor = $vendedor";
-  }
-  // MP-003: nombre del vendedor en lugar de su codigo (RF04)
-  $nombresVendedores = [];
-  foreach (Conexion::conectar()->query("SELECT id, nombre FROM usuarios") as $u) {
-    $nombresVendedores[(int)$u['id']] = $u['nombre'];
-  }
-
-   	//pagination variables
-		$page = (isset($_REQUEST['page']) && !empty($_REQUEST['page']))?$_REQUEST['page']:1;
-   include_once 'pagination-reportes.php';
-    //include pagination file
-   $per_page = $selectnum; //how much records you want to show
-   $adjacents  = 4; //gap between pages after number of adjacents
-   $offset = ($page - 1) * $per_page;
-  
-   //Count the total number of row in your table*/
-   $pdo =  Conexion::conectar();
-   $totalRegistros   = $pdo->query("SELECT count(*) AS numrows FROM $sTable t1 INNER JOIN $sTable2 t2 ON t1.codcliente=t2.id  $sWhere");
-   $totalRegistros = $totalRegistros->fetch()['numrows'];
-   $tpages = ceil($totalRegistros/$per_page);
-   $reload = './index.php';
-   //main query to fetch the data
-   $pdo =  Conexion::conectar();
-
-
-   if ($tipocomp == '07' || $tipocomp == '08'){
-      $registros = $pdo->prepare("SELECT t_ncd.id, cliente.nombre, t_ncd.igv, t_ncd.fecha_emision, t_ncd.tipocomp, t_ncd.serie, t_ncd.codmoneda, t_ncd.correlativo, t_ncd.total,  cliente.razon_social, t_ncd.tipocomp_ref, t_ncd.seriecorrelativo_ref, cliente.ruc, cliente.documento FROM  $sTable t_ncd INNER JOIN $sTable2 cliente ON t_ncd.codcliente=cliente.id  $sWhere ORDER BY id DESC LIMIT $offset,$per_page");
-   }else{
-     $registros = $pdo->prepare("SELECT t_ventas.id, t_cliente.nombre, t_ventas.igv, t_ventas.fecha_emision, t_ventas.tipocomp, t_ventas.serie, t_ventas.codmoneda, t_ventas.correlativo, t_ventas.subtotal, t_ventas.total, t_ventas.serie_correlativo, t_ventas.id_nc, t_ventas.id_nd, t_ventas.codvendedor, t_cliente.razon_social, t_cliente.ruc, t_cliente.documento FROM  $sTable t_ventas INNER JOIN $sTable2 t_cliente ON t_ventas.codcliente=t_cliente.id  $sWhere ORDER BY id DESC LIMIT $offset,$per_page");
-   }
-   
-   $registros->execute();
+    if ($esNota) {
+      $registros = $pdo->prepare("SELECT t.id, c.nombre, t.igv, t.fecha_emision, t.tipocomp, t.serie, t.codmoneda, t.correlativo, t.total, c.razon_social, t.tipocomp_ref, t.seriecorrelativo_ref, c.ruc, c.documento FROM $sTable t INNER JOIN $sTable2 c ON t.codcliente = c.id $sWhere ORDER BY t.id DESC LIMIT $offset, $per_page");
+    } else {
+      $registros = $pdo->prepare("SELECT t.id, c.nombre, t.igv, t.fecha_emision, t.tipocomp, t.serie, t.codmoneda, t.correlativo, t.subtotal, t.total, t.serie_correlativo, t.id_nc, t.id_nd, t.codvendedor, c.razon_social, c.ruc, c.documento FROM $sTable t INNER JOIN $sTable2 c ON t.codcliente = c.id $sWhere ORDER BY t.id DESC LIMIT $offset, $per_page");
+    }
+    $registros->execute($params);
 
    $registros=$registros->fetchall();     
        

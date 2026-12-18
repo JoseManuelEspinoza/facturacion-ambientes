@@ -19,3 +19,4 @@ playwright/.auth/
 api/xml/
 evidencia/
 evidencia-con-fix/
+perf/resultado-*.csv

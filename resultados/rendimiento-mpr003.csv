@@ -1,0 +1,13 @@
+etiqueta;consulta;p95_ms;promedio_ms;peticiones_por_s
+antes-50k;listado;157.4;124.1;40.46
+antes-50k;busqueda;152.2;124.1;40.46
+antes-50k;excel;143.1;121.8;40.46
+antes-500k;listado;5483.8;4052.7;1.63
+antes-500k;busqueda;3576.4;3119.5;1.63
+antes-500k;excel;2671.2;2201.5;1.63
+consulta-reescrita-500k;listado;5026.6;3828.0;1.64
+consulta-reescrita-500k;busqueda;3990.4;3150.9;1.64
+consulta-reescrita-500k;excel;2564.3;2202.2;1.64
+con-indices-500k;listado;1336.9;1031.0;3.82
+con-indices-500k;busqueda;2335.3;1977.7;3.82
+con-indices-500k;excel;1197.4;998.8;3.82
