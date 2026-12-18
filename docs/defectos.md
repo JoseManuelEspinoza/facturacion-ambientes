@@ -33,7 +33,9 @@ Detectado (prueba roja) → Clasificado → Asignado a ticket → Corregido (com
 | D10 | 19 copias manuales de archivos | mantenibilidad | MPR-002 | DUP-01/02 | desarrollo |
 | D11 | Reporte de ventas inyectable por SQL y sin sesión | seguridad | MPR-003 | REP-04..06 | desarrollo |
 | D12 | Reporte de ventas tarda 5,5 s (p95) | rendimiento | MPR-003 | k6 | desarrollo |
+| D13 | FAC-02 inestable: falló 1 vez en 72, pasa aislada (**abierto**) | prueba inestable | — | FAC-02 | desarrollo |
 
+> D13 sigue abierto: en CI el reintento lo marca como *flaky* (M9) y no bloquea; se investiga la espera del aviso SweetAlert.
 > Las horas de D09–D12 son aproximadas (sesión de trabajo del 18/12/2026, sin run de CI propio);
 > D01–D08 salen de los logs de ejecución y de GitHub Actions.
 

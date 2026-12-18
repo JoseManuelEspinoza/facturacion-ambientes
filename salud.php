@@ -20,6 +20,7 @@ $respuesta = array(
     'estado'   => 'ok',
     'version'  => cfg('APP_VERSION', 'local'),
     'ambiente' => cfg('AMBIENTE', 'local'),
+    'color'    => cfg('APP_COLOR', 'unico'),   // blue | green con despliegue blue-green
 );
 
 try {

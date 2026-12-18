@@ -1,0 +1,11 @@
+fecha;estrategia;escenario;version_origen;version_destino;duracion_despliegue_s;consultas;fallidas;segundos_sin_servicio;sesion_conservada;nota
+2026-12-18;recrear;despliegue normal;v1;v2;8.8;95;3;1.5;no;linea base (servidor simulado local, un despliegue de desplegar.sh)
+2026-12-18;recrear;despliegue normal;v2;v1;9;57;2;1.0;no;
+2026-12-18;recrear;despliegue normal;v1;v2;9;57;3;1.6;no;
+2026-12-18;recrear;despliegue normal;v2;v1;9;58;2;1.0;no;
+2026-12-18;migracion;recrear -> blue-green;v3;v4;12;77;2;1.0;si;unica vez: el proxy reemplaza al servicio app
+2026-12-18;blue-green;despliegue normal;v5;v4;9;57;0;0.0;si;
+2026-12-18;blue-green;despliegue normal;v4;v5;11;58;0;0.0;si;
+2026-12-18;blue-green;despliegue normal;v5;v4;4;57;0;0.0;si;
+2026-12-18;blue-green;version rota (salud 503);v4;v6-rota;71;307;0;0.0;si;la version rota nunca recibio trafico; sigue v4
+2026-12-18;blue-green;rollback a color encendido;v5;v4;4.1;28;0;0.0;si;solo cambia el proxy (incluye migraciones idempotentes)

@@ -11,3 +11,4 @@ D09;info.php publica phpinfo() del servidor;seguridad;MPR-001;SEG-09;desarrollo;
 D10;19 copias manuales de archivos, varias con la misma clase;mantenibilidad;MPR-002;DUP-01/02;desarrollo;2026-12-18T15:00:00Z;2026-12-18T15:05:00Z;no;1
 D11;Reporte de ventas inyectable por SQL y sin control de sesión;seguridad;MPR-003;REP-04..06;desarrollo;2026-12-18T15:13:00Z;2026-12-18T15:16:00Z;no;1
 D12;Reporte de ventas tarda 5,5 s (p95) con 500 mil ventas;rendimiento;MPR-003;k6;desarrollo;2026-12-18T15:11:00Z;2026-12-18T15:13:30Z;no;1
+D13;FAC-02 falló 1 vez en la regresión completa (72 pruebas) y pasó 4 de 4 aislada;prueba-inestable;;FAC-02;desarrollo;2026-12-18T15:58:00Z;;no;1

@@ -34,7 +34,7 @@ if [ "$AMBIENTE" = "prod" ] && [ -n "$(docker compose ps -q db 2>/dev/null)" ]; 
 fi
 
 # 2. Descargar la imagen
-docker pull "$IMAGEN:$VERSION" < /dev/null
+docker pull "$IMAGEN:$VERSION" < /dev/null || docker image inspect "$IMAGEN:$VERSION" > /dev/null  # (imagen local en simulacros)
 
 # 3. Base de datos + migraciones (todas usan IF NOT EXISTS: se pueden repetir)
 fijar_version "$VERSION"

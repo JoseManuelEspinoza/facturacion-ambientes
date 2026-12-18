@@ -1,0 +1,30 @@
+# ============================================================
+# VERSIONADO SEMANTICO AUTOMATICO (Grupo 4)
+# En cada push a main, release-please lee los Conventional Commits y:
+#  - mantiene abierto un PR "chore(main): release x.y.z" con el CHANGELOG y version.txt
+#  - al fusionar ese PR crea el tag vX.Y.Z y el GitHub Release
+# Requiere en Settings > Actions > General: "Allow GitHub Actions to create and approve pull requests".
+# ============================================================
+name: release
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  release-please:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: googleapis/release-please-action@v4
+        id: release
+        with:
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+      - name: Resumen
+        if: steps.release.outputs.release_created
+        run: |
+          echo "### Versión publicada: ${{ steps.release.outputs.tag_name }}" >> "$GITHUB_STEP_SUMMARY"

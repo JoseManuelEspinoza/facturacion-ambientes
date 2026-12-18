@@ -1,0 +1,36 @@
+# ============================================================
+# El titulo del PR debe seguir Conventional Commits, porque al fusionar
+# con "Squash and merge" ese titulo es el commit que lee release-please.
+#   feat(MP-003): filtro por vendedor      -> sube MINOR
+#   fix(MC-002): reenvio de pendientes     -> sube PATCH
+#   feat!: ... / BREAKING CHANGE           -> sube MAJOR
+# ============================================================
+name: convenciones
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  pull-requests: read
+
+jobs:
+  titulo-pr:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: amannn/action-semantic-pull-request@v5
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          types: |
+            feat
+            fix
+            perf
+            refactor
+            security
+            test
+            ci
+            docs
+            chore
+            build
+          requireScope: false
