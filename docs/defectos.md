@@ -33,6 +33,8 @@ Detectado (prueba roja) → Clasificado → Asignado a ticket → Corregido (com
 | D10 | 19 copias manuales de archivos | mantenibilidad | MPR-002 | DUP-01/02 | desarrollo |
 | D11 | Reporte de ventas inyectable por SQL y sin sesión | seguridad | MPR-003 | REP-04..06 | desarrollo |
 | D12 | Reporte de ventas tarda 5,5 s (p95) | rendimiento | MPR-003 | k6 | desarrollo |
+| D14 | Tokens de APIs externas escritos en el código (repo público) | seguridad | MPR-001 | gitleaks, SEG-10 | desarrollo |
+| D15 | Copia `ventasBACK.js` que DUP-01 no reconocía | mantenibilidad | MPR-002 | revisión de SEG-10 | desarrollo |
 | D13 | FAC-02 inestable: falló 1 vez en 72, pasa aislada (**abierto**) | prueba inestable | — | FAC-02 | desarrollo |
 
 > D13 sigue abierto: en CI el reintento lo marca como *flaky* (M9) y no bloquea; se investiga la espera del aviso SweetAlert.
@@ -43,21 +45,21 @@ Detectado (prueba roja) → Clasificado → Asignado a ticket → Corregido (com
 
 | Clase | Cantidad | % |
 |-------|---------:|--:|
-| Seguridad (incluye funcional-seguridad) | 4 | 33 % |
-| Configuración de entorno | 3 | 25 % |
-| Funcional | 1 | 8 % |
-| Prueba inestable | 2 | 17 % |
-| Mantenibilidad | 1 | 8 % |
-| Rendimiento | 1 | 8 % |
+| Seguridad (incluye funcional-seguridad) | 5 | 33 % |
+| Configuración de entorno | 3 | 20 % |
+| Prueba inestable | 3 | 20 % |
+| Mantenibilidad | 2 | 13 % |
+| Funcional | 1 | 7 % |
+| Rendimiento | 1 | 7 % |
 
 | Ambiente donde se detectó | Cantidad |
 |---------------------------|---------:|
-| Desarrollo (local) | 9 |
+| Desarrollo (local) | 12 |
 | CI (PR) | 2 |
 | QA | 1 |
 | Staging / Producción | 0 |
 
-**Lectura (Pareto):** la seguridad y la configuración del entorno suman el 58 % de los defectos. Ambos
+**Lectura (Pareto):** la seguridad y la configuración del entorno suman el 53 % de los defectos. Ambos
 vienen del código heredado (validaciones comentadas, archivos de prueba olvidados, consultas
 concatenadas) y de la migración a PHP 8.1 / OpenSSL 3 / MariaDB estricto, no del código nuevo.
 
@@ -65,11 +67,11 @@ concatenadas) y de la migración a PHP 8.1 / OpenSSL 3 / MariaDB estricto, no de
 
 | Indicador | Fórmula | Valor |
 |-----------|---------|------:|
-| DRE (eficiencia de remoción) | defectos antes de Prod / total | 12 / 12 = **100 %** |
-| DER (tasa de escape) | defectos en Prod / total | 0 / 12 = **0 %** |
-| Tasa de reapertura | reabiertos / cerrados | 0 / 12 = **0 %** |
+| DRE (eficiencia de remoción) | defectos antes de Prod / total | 15 / 15 = **100 %** |
+| DER (tasa de escape) | defectos en Prod / total | 0 / 15 = **0 %** |
+| Tasa de reapertura | reabiertos / cerrados | 0 / 14 = **0 %** |
 | MTTR (mediana) | resuelto − detectado | **4,5 min** |
-| Densidad de defectos | defectos / KLOC propio | 12 / 21,5 = **0,6** |
+| Densidad de defectos | defectos / KLOC propio | 15 / 21,5 = **0,7** |
 
 Caso a destacar, D08: la prueba de humo detuvo el pipeline 3 veces en QA/Dev (runs #1 a #3) antes
 de que llegara a Staging. No es una reapertura: es el mismo defecto aún abierto, y muestra que la
@@ -81,7 +83,8 @@ puerta de calidad funciona. Se corrigió en el run #4 (23 min después de la pri
 |------------|----------|-------------------|--------|
 | Código de depuración dejado en producción | D01, D09 | Prueba SEG que lista archivos prohibidos; revisión obligatoria de PR | Hecho |
 | Consultas SQL concatenadas | D11 | Sentencias preparadas + REP-05 con carga maliciosa | Hecho en reportes; resto en backlog |
-| Copias manuales en lugar de control de versiones | D10 | DUP-01/02 falla si aparece una copia | Hecho |
+| Secretos de terceros escritos en el código | D14 | gitleaks en cada PR + SEG-10 + `Conexion::secreto()`; rotar los tokens con el proveedor | Hecho (falta rotar con el proveedor) |
+| Copias manuales en lugar de control de versiones | D10, D15 | DUP-01/02 falla si aparece una copia | Hecho |
 | Cambio de versión de plataforma sin pruebas | D02, D03 | Matriz de regresión antes de cada migración (MA) | Hecho |
 | Pruebas con esperas fijas | D06, D07 | Esperas por respuesta de red; reintento 1 en CI y conteo de inestables (M9) | Hecho |
 | Supuestos sobre el servidor web en humo | D08 | Humo acepta 403/404 en rutas bloqueadas; correr humo también en Dev | Hecho |

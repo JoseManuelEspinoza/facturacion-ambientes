@@ -14,6 +14,10 @@ set -euo pipefail
 IMAGEN="$1"; VERSION="$2"; AMBIENTE="$3"
 cd "$(dirname "$0")/.."            # /opt/facturacion
 mkdir -p backups nginx-activo
+
+# Fase 5: claves desde SSM Parameter Store (si el .env dice SECRETOS=ssm)
+SECRETOS_ENV=$(bash scripts/secretos.sh)   # si SSM falla, el despliegue se detiene aqui
+eval "$SECRETOS_ENV"
 touch .env
 
 leer() { grep -E "^$1=" .env | tail -1 | cut -d= -f2- || true; }
@@ -24,7 +28,7 @@ fijar() {  # fijar CLAVE VALOR en el .env
 }
 log() { echo "$(date '+%F %T') $AMBIENTE $*" >> historial.log; }
 apuntar() {  # apuntar <color>: escribe el upstream y recarga nginx
-  printf 'upstream app_activa { server app_%s:80; }\n' "$1" > nginx-activo/activo.conf
+  printf 'set $app_activa app_%s;\n' "$1" > nginx-activo/activo.conf
   if [ -n "$(docker compose ps -q proxy 2>/dev/null)" ]; then
     docker compose exec -T proxy nginx -t -q && docker compose exec -T proxy nginx -s reload
   else
@@ -32,7 +36,7 @@ apuntar() {  # apuntar <color>: escribe el upstream y recarga nginx
   fi
 }
 
-ACTIVO=$(sed -n 's/.*server app_\([a-z]*\):.*/\1/p' nginx-activo/activo.conf 2>/dev/null || true)
+ACTIVO=$(sed -n 's/.*app_\(blue\|green\);.*/\1/p' nginx-activo/activo.conf 2>/dev/null || true)
 ACTIVO=${ACTIVO:-green}                          # primera vez: se despliega en blue
 NUEVO=$([ "$ACTIVO" = blue ] && echo green || echo blue)
 NUEVO_MAY=$(echo "$NUEVO" | tr a-z A-Z)
@@ -58,7 +62,8 @@ for f in BD/migraciones/*.sql; do
   echo "Migracion: $f"
   docker compose exec -T db sh -c 'mariadb -uroot -p"$MYSQL_ROOT_PASSWORD" "$MYSQL_DATABASE"' < "$f"
 done
-docker compose exec -T db bash /docker-entrypoint-initdb.d/02_usuario_app.sh < /dev/null
+DBP=${DB_PASSWORD:-$(grep -E '^DB_PASSWORD=' .env | tail -1 | cut -d= -f2-)}
+docker compose exec -T -e DB_APP_PASSWORD="$DBP" db bash /docker-entrypoint-initdb.d/02_usuario_app.sh < /dev/null
 
 # 3. Version nueva en el color inactivo (sin trafico)
 IMAGEN_PREVIA=$(leer "APP_IMAGE_$NUEVO_MAY"); VERSION_PREVIA=$(leer "APP_VERSION_$NUEVO_MAY")

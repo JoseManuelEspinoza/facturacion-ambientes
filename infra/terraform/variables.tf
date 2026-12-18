@@ -50,3 +50,9 @@ variable "presupuesto_usd" {
   type        = number
   default     = 10
 }
+
+variable "crear_cloudtrail" {
+  description = "Crear el trail de CloudTrail + bucket S3 de auditoria (Fase 5). El historial de 90 dias de la consola existe igual."
+  type        = bool
+  default     = true
+}

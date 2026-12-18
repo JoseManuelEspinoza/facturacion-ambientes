@@ -12,3 +12,5 @@ D10;19 copias manuales de archivos, varias con la misma clase;mantenibilidad;MPR
 D11;Reporte de ventas inyectable por SQL y sin control de sesión;seguridad;MPR-003;REP-04..06;desarrollo;2026-12-18T15:13:00Z;2026-12-18T15:16:00Z;no;1
 D12;Reporte de ventas tarda 5,5 s (p95) con 500 mil ventas;rendimiento;MPR-003;k6;desarrollo;2026-12-18T15:11:00Z;2026-12-18T15:13:30Z;no;1
 D13;FAC-02 falló 1 vez en la regresión completa (72 pruebas) y pasó 4 de 4 aislada;prueba-inestable;;FAC-02;desarrollo;2026-12-18T15:58:00Z;;no;1
+D14;Tokens de dos APIs externas escritos en el código (5 lugares, repositorio público);seguridad;MPR-001;gitleaks + SEG-10;desarrollo;2026-12-18T16:09:00Z;2026-12-18T16:15:00Z;no;1
+D15;Copia manual ventasBACK.js que DUP-01 no reconocía;mantenibilidad;MPR-002;SEG-10 (revisión);desarrollo;2026-12-18T16:13:00Z;2026-12-18T16:14:00Z;no;1
