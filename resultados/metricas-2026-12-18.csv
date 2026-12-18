@@ -1,13 +1,13 @@
 fecha;id;metrica;valor;unidad;umbral;cumple;nota
-2026-12-18T15:28:57.566Z;M1;Densidad de defectos;0.6;defectos/KLOC;≤ 1,0;si;12 defectos en 21.5 KLOC propios
-2026-12-18T15:28:57.566Z;M2;MTTR (detección → corrección);4.5;min (mediana);≤ 60 min;si;Rollback automático en Prod: 14 s; manual: 67 s
-2026-12-18T15:28:57.566Z;M3;Cobertura de tickets con prueba automática;100;%;≥ 80 %;si;10 de 10 tickets cerrados
-2026-12-18T15:28:57.566Z;M4;Tasa de escape de defectos (DER);0;%;≤ 5 %;si;0 de 12 llegaron a producción
-2026-12-18T15:28:57.566Z;M5;Tasa de reapertura;0;%;< 10 %;si;SMK-03 se detectó 3 veces antes de corregirse, sin reabrirse
-2026-12-18T15:28:57.566Z;M6;Tiempo de feedback del PR;2.4;min (mediana);≤ 5 min;si;Regresión completa nocturna: 3.6 min (mediana)
-2026-12-18T15:28:57.566Z;M7;Eficiencia de remoción (DRE);100;%;≥ 95 %;si;Defectos atrapados antes de producción
-2026-12-18T15:28:57.566Z;M8;Tasa de fallos del pipeline;42.9;%;informativo;;7 ejecuciones; los fallos fueron detenciones correctas de la puerta de calidad
-2026-12-18T15:28:57.566Z;M9;Regresión: pruebas que pasan;100;%;100 %;si;68/68, 0 inestables, 154.4 s
-2026-12-18T15:28:57.566Z;M10;Aceptación (BDD): escenarios que pasan;100;%;100 %;si;9/9 (incluye el inicio de sesión)
-2026-12-18T15:28:57.566Z;M11;Puntaje de mutación (MPR-001);100;%;≥ 80 %;si;6 mutantes
-2026-12-18T15:28:57.566Z;M12;Reporte de ventas p95 (500 mil ventas);1336.9;ms;≤ 3000 ms;si;Antes de MPR-003: 5483.8 ms
+2026-12-18T20:21:04.291Z;M1;Densidad de defectos;0.7;defectos/KLOC;≤ 1,0;si;16 defectos en 21.7 KLOC propios
+2026-12-18T20:21:04.291Z;M2;MTTR (detección → corrección);5;min (mediana);≤ 60 min;si;Rollback automático en Prod: 14 s; manual: 67 s
+2026-12-18T20:21:04.291Z;M3;Cobertura de tickets con prueba automática;100;%;≥ 80 %;si;10 de 10 tickets cerrados
+2026-12-18T20:21:04.291Z;M4;Tasa de escape de defectos (DER);0;%;≤ 5 %;si;0 de 16 llegaron a producción
+2026-12-18T20:21:04.291Z;M5;Tasa de reapertura;0;%;< 10 %;si;SMK-03 se detectó 3 veces antes de corregirse, sin reabrirse
+2026-12-18T20:21:04.291Z;M6;Tiempo de feedback del PR;2.6;min (mediana);≤ 5 min;si;Regresión completa nocturna: 3.6 min (mediana)
+2026-12-18T20:21:04.291Z;M7;Eficiencia de remoción (DRE);100;%;≥ 95 %;si;Defectos atrapados antes de producción
+2026-12-18T20:21:04.291Z;M8;Tasa de fallos del pipeline;23.5;%;informativo;;17 ejecuciones; los fallos fueron detenciones correctas de la puerta de calidad
+2026-12-18T20:21:04.291Z;M9;Regresión: pruebas que pasan;100;%;100 %;si;68/68, 0 inestables, 154.4 s
+2026-12-18T20:21:04.291Z;M10;Aceptación (BDD): escenarios que pasan;100;%;100 %;si;9/9 (incluye el inicio de sesión)
+2026-12-18T20:21:04.291Z;M11;Puntaje de mutación (MPR-001);100;%;≥ 80 %;si;6 mutantes
+2026-12-18T20:21:04.291Z;M12;Reporte de ventas p95 (500 mil ventas);1336.9;ms;≤ 3000 ms;si;Antes de MPR-003: 5483.8 ms

@@ -6,14 +6,23 @@
 //   docker run --rm --network host -v "$PWD":/work -w /work mcr.microsoft.com/playwright:v1.63.0-noble \
 //     npx playwright test --project=visual [--update-snapshots]
 // Los datos que cambian solos (fechas, correlativos, contadores, version) se enmascaran.
+// Los recursos de CDN externos (fuentes, iconos, bootstrap-select) se bloquean: dependen de
+// la red de cada maquina (en GitHub Actions cargan, detras de un proxy no) y harian que la
+// misma pantalla se vea distinta segun donde corra. Asi la linea base solo depende del SFE.
 const { test, expect } = require('@playwright/test');
 const { cerrarCargando } = require('./helpers/pagina');
 
 const opciones = { maxDiffPixelRatio: 0.01, animations: 'disabled' };
 
+const soloLocal = (contexto) =>
+  contexto.route(/^https?:\/\/(?!(localhost|127\.0\.0\.1)[:/])/, (ruta) => ruta.abort());
+
 test.describe('Regresión visual', { tag: '@visual' }, () => {
+  test.beforeEach(async ({ context }) => { await soloLocal(context); });
+
   test('VIS-01 pantalla de inicio de sesión', async ({ browser }) => {
     const contexto = await browser.newContext({ storageState: { cookies: [], origins: [] }, viewport: { width: 1280, height: 800 } });
+    await soloLocal(contexto);
     const page = await contexto.newPage();
     await page.goto('/');
     await page.waitForLoadState('networkidle');
