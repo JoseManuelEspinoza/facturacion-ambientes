@@ -150,6 +150,18 @@ use Controladores\ControladorReportes;
                </div>
              </div>
           </div>
+            <!-- MP-003 (perfectivo): filtro por vendedor (Administrador y Especial/contable, RNF02) -->
+            <div class="col-md-3">
+              <div class="input-group">
+                <span class="input-group-addon"><i class="fas fa-user-tie"></i></span>
+                <select id="filtroVendedor" class="form-control" onchange="loadReportes(1)">
+                  <option value="0">Todos los vendedores</option>
+                  <?php foreach (\Controladores\ControladorUsuarios::ctrMostrarUsuarios(null, null) as $u) { ?>
+                    <option value="<?php echo (int)$u['id']; ?>"><?php echo htmlspecialchars($u['nombre'] . ' (' . $u['usuario'] . ')'); ?></option>
+                  <?php } ?>
+                </select>
+              </div>
+            </div>
           <!-- fin row fechas -->
           
              <div class="contenedor-radios">
@@ -177,6 +189,7 @@ use Controladores\ControladorReportes;
               <a class="btn btn-success " href="vistas/modulos/descarga_reporte_ventas.php?reporte=reporte"><i class="far fa-file-excel fa-lg"></i> REPORTE EXCEL</a>
             </div>
 
+              <button type="button" class="btn btn-success pull-right" id="exportarXlsx" style="margin-left:6px;"><i class="far fa-file-excel fa-lg"></i> EXCEL (.xlsx)</button>
               <button class="btn btn-default pull-right btn-reporte-pdf" data-toggle="modal" data-target="#modalImprimir"><i class="far fa-file-pdf fa-lg" style="color:red;"></i> REPORTE PDF</button>              
              
           </div>
@@ -207,6 +220,7 @@ use Controladores\ControladorReportes;
             <tr>
               <th style="width:10px;">#</th>
               <th>FECHA EMISIÓN</th>
+              <th>VENDEDOR</th>
               <th>COMPROBANTE</th>
               <th>CLIENTE</th>              
               <th>I.G.V.</th>

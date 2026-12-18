@@ -98,6 +98,17 @@ class DataTablesReportes{
 
   }
   }
+  // MP-003 (perfectivo): filtro por vendedor (solo comprobantes de la tabla venta)
+  $vendedor = isset($_GET['vendedor']) ? (int)$_GET['vendedor'] : 0;
+  if ($vendedor > 0 && $sTable == 'venta') {
+    $sWhere = ($sWhere == '') ? "WHERE codvendedor = $vendedor" : "WHERE (" . substr(trim($sWhere), 5) . ") AND codvendedor = $vendedor";
+  }
+  // MP-003: nombre del vendedor en lugar de su codigo (RF04)
+  $nombresVendedores = [];
+  foreach (Conexion::conectar()->query("SELECT id, nombre FROM usuarios") as $u) {
+    $nombresVendedores[(int)$u['id']] = $u['nombre'];
+  }
+
    	//pagination variables
 		$page = (isset($_REQUEST['page']) && !empty($_REQUEST['page']))?$_REQUEST['page']:1;
    include_once 'pagination-reportes.php';
@@ -119,7 +130,7 @@ class DataTablesReportes{
    if ($tipocomp == '07' || $tipocomp == '08'){
       $registros = $pdo->prepare("SELECT t_ncd.id, cliente.nombre, t_ncd.igv, t_ncd.fecha_emision, t_ncd.tipocomp, t_ncd.serie, t_ncd.codmoneda, t_ncd.correlativo, t_ncd.total,  cliente.razon_social, t_ncd.tipocomp_ref, t_ncd.seriecorrelativo_ref, cliente.ruc, cliente.documento FROM  $sTable t_ncd INNER JOIN $sTable2 cliente ON t_ncd.codcliente=cliente.id  $sWhere ORDER BY id DESC LIMIT $offset,$per_page");
    }else{
-     $registros = $pdo->prepare("SELECT t_ventas.id, t_cliente.nombre, t_ventas.igv, t_ventas.fecha_emision, t_ventas.tipocomp, t_ventas.serie, t_ventas.codmoneda, t_ventas.correlativo, t_ventas.subtotal, t_ventas.total, t_ventas.serie_correlativo, t_ventas.id_nc, t_ventas.id_nd,  t_cliente.razon_social, t_cliente.ruc, t_cliente.documento FROM  $sTable t_ventas INNER JOIN $sTable2 t_cliente ON t_ventas.codcliente=t_cliente.id  $sWhere ORDER BY id DESC LIMIT $offset,$per_page");
+     $registros = $pdo->prepare("SELECT t_ventas.id, t_cliente.nombre, t_ventas.igv, t_ventas.fecha_emision, t_ventas.tipocomp, t_ventas.serie, t_ventas.codmoneda, t_ventas.correlativo, t_ventas.subtotal, t_ventas.total, t_ventas.serie_correlativo, t_ventas.id_nc, t_ventas.id_nd, t_ventas.codvendedor, t_cliente.razon_social, t_cliente.ruc, t_cliente.documento FROM  $sTable t_ventas INNER JOIN $sTable2 t_cliente ON t_ventas.codcliente=t_cliente.id  $sWhere ORDER BY id DESC LIMIT $offset,$per_page");
    }
    
    $registros->execute();
@@ -141,6 +152,8 @@ class DataTablesReportes{
            echo  "<tr class='id".$value['id']."'>
                <td> ".(++$key)."</td>
                <td>".date_format(date_create($value['fecha_emision']), 'd/m/Y')."</td>";
+               $nombreVendedor = isset($value['codvendedor']) ? ($nombresVendedores[(int)$value['codvendedor']] ?? '—') : '—';
+               echo "<td class='vendedor'>".htmlspecialchars($nombreVendedor)."</td>";
 
                if($tipocomp == '07'){
                   
